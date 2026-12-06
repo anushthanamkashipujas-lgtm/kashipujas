@@ -473,3 +473,13 @@ export const PujaDetailPage: React.FC<PujaDetailPageProps> = ({
                 onClick={() => onBookPuja(puja.id)}
                 className="inline-flex items-center justify-center gap-2 bg-[#D96800] hover:bg-[#B75300] text-white px-7 py-3 rounded-xl text-sm sm:text-base font-extrabold shadow-lg transition-all cursor-pointer"
               >
+                <CalendarCheck className="w-5 h-5" />
+                <span>Book Now</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  );
+};
