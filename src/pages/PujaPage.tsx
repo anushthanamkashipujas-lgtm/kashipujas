@@ -1,306 +1,323 @@
-import React, { useState, useMemo } from 'react';
-import {
-  Search,
-  Filter,
-  CheckCircle,
-  Clock,
-  Sparkles,
-  ArrowRight,
-  Info,
-  ChevronDown,
-  ChevronUp,
-} from 'lucide-react';
-import { PUJA_SERVICES, PujaService } from '../data/pujas.ts';
-import { Language, TRANSLATIONS } from '../data/translations.ts';
+import React, { useMemo, useState } from 'react';
+import { Language } from '../data/translations.ts';
+import { Sparkles, ArrowRight, BookOpen, CalendarCheck } from 'lucide-react';
+
+interface PujaItem {
+  id: string;
+  categoryKey: string;
+  nameHi: string;
+  nameEn: string;
+  shortDescHi: string;
+  shortDescEn: string;
+  durationHi?: string;
+  durationEn?: string;
+  dakshinaHi?: string;
+  dakshinaEn?: string;
+}
+
+interface PujaCategory {
+  key: string;
+  titleHi: string;
+  titleEn: string;
+  subtitleHi: string;
+  subtitleEn: string;
+}
+
+const CATEGORIES: PujaCategory[] = [
+  {
+    key: 'rudra-shiva',
+    titleHi: 'रुद्र एवं शिव अनुष्ठान',
+    titleEn: 'Rudra & Shiva Rituals',
+    subtitleHi: 'शांति, स्वास्थ्य व मंगल के लिए',
+    subtitleEn: 'For peace, health & auspiciousness',
+  },
+  {
+    key: 'graha-shanti',
+    titleHi: 'नवग्रह एवं दोष निवारण',
+    titleEn: 'Navagraha & Dosha Shanti',
+    subtitleHi: 'कुंडली संतुलन व बाधा निवारण',
+    subtitleEn: 'Horoscope balance & obstacle relief',
+  },
+  {
+    key: 'griha-vastu',
+    titleHi: 'गृह, वास्तु एवं मांगलिक',
+    titleEn: 'Griha, Vastu & Mangalik',
+    subtitleHi: 'नए घर, प्रतिष्ठा व शुभ संस्कार',
+    subtitleEn: 'New home, consecration & rites',
+  },
+  {
+    key: 'special-sankalp',
+    titleHi: 'विशेष संकल्प एवं पाठ',
+    titleEn: 'Special Sankalp & Path',
+    subtitleHi: 'दुर्गा, गणेश, लक्ष्मी व विशेष पाठ',
+    subtitleEn: 'Devi, Ganesha, Lakshmi & sacred recitations',
+  },
+];
+
+// यदि आपके प्रोजेक्ट में पहले से पूजा डेटा है, तो आप उसे यहाँ जोड़ सकते हैं।
+// फिलहाल 4 श्रेणियों के अनुसार नमूना सूचियाँ दी गई हैं ताकि लेआउट तुरंत काम करे।
+const SAMPLE_PUJAS: PujaItem[] = [
+  {
+    id: 'rudrabhishek',
+    categoryKey: 'rudra-shiva',
+    nameHi: 'रुद्राभिषेक पूजन',
+    nameEn: 'Rudrabhishek Puja',
+    shortDescHi: 'भगवान शिव के रुद्र स्वरूप का वैदिक मंत्रों से अभिषेक, सुख-शांति और आरोग्य हेतु।',
+    shortDescEn: 'Vedic abhishekam of Lord Shiva’s Rudra form for peace, harmony, and well-being.',
+    durationHi: '2–3 घंटे',
+    durationEn: '2–3 hrs',
+  },
+  {
+    id: 'mahamrityunjaya-jaap',
+    categoryKey: 'rudra-shiva',
+    nameHi: 'महामृत्युंजय मंत्र जाप',
+    nameEn: 'Mahamrityunjaya Mantra Jaap',
+    shortDescHi: 'स्वास्थ्य रक्षा, भय मुक्ति और दीर्घायु के संकल्प के साथ विशेष जाप अनुष्ठान।',
+    shortDescEn: 'Focused mantra recitation for health protection, fearlessness, and longevity.',
+    durationHi: '1–3 दिन (संकल्पानुसार)',
+    durationEn: '1–3 days (as per sankalp)',
+  },
+  {
+    id: 'navagraha-shanti',
+    categoryKey: 'graha-shanti',
+    nameHi: 'नवग्रह शांति हवन',
+    nameEn: 'Navagraha Shanti Havan',
+    shortDescHi: 'नौ ग्रहों की अनुकूलता, कार्यसिद्धि और ग्रह पीड़ा शांति के लिए वैदिक हवन।',
+    shortDescEn: 'Vedic havan to harmonize the nine planets and ease planetary afflictions.',
+    durationHi: '2–3 घंटे',
+    durationEn: '2–3 hrs',
+  },
+  {
+    id: 'kaal-sarp-shanti',
+    categoryKey: 'graha-shanti',
+    nameHi: 'कालसर्प दोष निवारण पूजा',
+    nameEn: 'Kaal Sarp Dosha Nivaran',
+    shortDescHi: 'जन्म कुंडली के कालसर्प योग की शांति के लिए शास्त्रोक्त विधि से पूजन।',
+    shortDescEn: 'Scriptural ritual performed for pacifying Kaal Sarp yoga in the birth chart.',
+    durationHi: '2.5 घंटे',
+    durationEn: '2.5 hrs',
+  },
+  {
+    id: 'griha-pravesh',
+    categoryKey: 'griha-vastu',
+    nameHi: 'गृह प्रवेश एवं वास्तु शांति',
+    nameEn: 'Griha Pravesh & Vastu Shanti',
+    shortDescHi: 'नए निवास में प्रवेश से पूर्व वास्तु पुरुष, गणेश व कलश पूजन सहित शुभ अनुष्ठान।',
+    shortDescEn: 'Auspicious ceremony with Vastu, Ganesha, and Kalash puja before moving into a new home.',
+    durationHi: '2–3 घंटे',
+    durationEn: '2–3 hrs',
+  },
+  {
+    id: 'satyanarayan-katha',
+    categoryKey: 'griha-vastu',
+    nameHi: 'सत्यनारायण कथा एवं पूजन',
+    nameEn: 'Satyanarayan Katha & Puja',
+    shortDescHi: 'पारिवारिक समृद्धि, कृतज्ञता और मांगलिक अवसरों पर संपूर्ण कथा व पूजन।',
+    shortDescEn: 'Complete katha and puja for family prosperity, gratitude, and auspicious milestones.',
+    durationHi: '2 घंटे',
+    durationEn: '2 hrs',
+  },
+  {
+    id: 'sundarkand-path',
+    categoryKey: 'special-sankalp',
+    nameHi: 'सुंदरकांड पाठ एवं हनुमत पूजन',
+    nameEn: 'Sundarkand Path & Hanuman Puja',
+    shortDescHi: 'आत्मबल, संकट निवारण और सकारात्मक ऊर्जा के लिए सामूहिक या व्यक्तिगत पाठ।',
+    shortDescEn: 'Recitation of Sundarkand with Hanuman puja for inner strength and protection.',
+    durationHi: '2 घंटे',
+    durationEn: '2 hrs',
+  },
+  {
+    id: 'durga-saptashati-path',
+    categoryKey: 'special-sankalp',
+    nameHi: 'दुर्गा सप्तशती पाठ',
+    nameEn: 'Durga Saptashati Path',
+    shortDescHi: 'शक्ति, संरक्षण और शुभ संकल्पों की पूर्ति के लिए सप्तशती का वैदिक पाठ।',
+    shortDescEn: 'Sacred recitation of Durga Saptashati for protection, strength, and fulfillment.',
+    durationHi: '2.5–3 घंटे',
+    durationEn: '2.5–3 hrs',
+  },
+];
 
 interface PujaPageProps {
   language: Language;
   onBookPuja: (pujaId: string) => void;
   onOpenAstrology: () => void;
+  onOpenPujaDetail: (pujaId: string) => void;
 }
 
 export const PujaPage: React.FC<PujaPageProps> = ({
   language,
   onBookPuja,
   onOpenAstrology,
+  onOpenPujaDetail,
 }) => {
-  const t = TRANSLATIONS[language];
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string>(CATEGORIES[0].key);
 
-  const categories = useMemo(() => {
-    return [
-      { id: 'all', labelHi: 'सभी 17 पूजाएं', labelEn: 'All 17 Pujas' },
-      { id: 'shiva', labelHi: 'शिव अनुष्ठान', labelEn: 'Shiva Rituals' },
-      { id: 'graha', labelHi: 'ग्रह शांति', labelEn: 'Planetary Remedies' },
-      { id: 'devi', labelHi: 'भगवती दुर्गा', labelEn: 'Devi Rituals' },
-      { id: 'shanti_dosha', labelHi: 'दोष शांति', labelEn: 'Dosha Nivaran' },
-      { id: 'jaap_path', labelHi: 'जाप एवं पाठ', labelEn: 'Jaap & Path' },
-      { id: 'sanskar', labelHi: 'गृह संस्कार', labelEn: 'Sacred Samskaras' },
-    ];
-  }, []);
+  const activeCategoryObj = useMemo(
+    () => CATEGORIES.find((c) => c.key === selectedCategory) || CATEGORIES[0],
+    [selectedCategory]
+  );
 
-  const filteredPujas = useMemo(() => {
-    return PUJA_SERVICES.filter((puja) => {
-      const matchesCategory =
-        selectedCategory === 'all' || puja.category === selectedCategory;
-      const q = searchQuery.toLowerCase().trim();
-      if (!q) return matchesCategory;
-
-      const matchesSearch =
-        puja.nameHi.toLowerCase().includes(q) ||
-        puja.nameEn.toLowerCase().includes(q) ||
-        puja.deityHi.toLowerCase().includes(q) ||
-        puja.deityEn.toLowerCase().includes(q) ||
-        puja.descriptionHi.toLowerCase().includes(q) ||
-        puja.descriptionEn.toLowerCase().includes(q);
-
-      return matchesCategory && matchesSearch;
-    });
-  }, [selectedCategory, searchQuery]);
-
-  const toggleExpand = (id: string) => {
-    setExpandedCardId(expandedCardId === id ? null : id);
-  };
+  const filteredPujas = useMemo(
+    () => SAMPLE_PUJAS.filter((item) => item.categoryKey === selectedCategory),
+    [selectedCategory]
+  );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Header Banner */}
-      <div className="text-center max-w-3xl mx-auto space-y-3">
-        <div className="inline-flex items-center gap-2 bg-[#5E141D]/10 text-[#5E141D] px-3.5 py-1 rounded-md text-xs font-semibold font-vedic border border-[#5E141D]/20">
-          <span>ॐ नमः शिवाय</span>
-          <span>·</span>
-          <span>{language === 'hi' ? 'वैदिक अनुष्ठान सूची' : 'Vedic Ritual Catalog'}</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-bold font-vedic text-[#3F0B12]">
-          {t.pujasPage.title}
-        </h1>
-        <p className="text-sm sm:text-base text-[#7B4D2B]">
-          {t.pujasPage.subtitle}
-        </p>
-      </div>
-
-      {/* Starting Price & Samagri Disclaimer Card - Explicit Requirement */}
-      <div className="bg-[#FAF4EA] border-2 border-[#C69214]/50 rounded-xl p-5 shadow-xs flex items-start gap-4">
-        <Info className="w-6 h-6 text-[#D96800] shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h2 className="text-sm sm:text-base font-bold text-[#3F0B12] font-vedic">
-            {language === 'hi' ? 'प्रारंभिक सांकेतिक शुल्क ₹501 एवं दक्षिणा नीति' : 'Starting Token Fee ₹501 & Dakshina Policy'}
-          </h2>
-          <p className="text-xs sm:text-sm text-[#5D3A29] leading-relaxed">
-            {t.pujasPage.startingPriceNote}
+    <section className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      {/* Page Header */}
+      <div className="mb-8 sm:mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b border-amber-900/15 pb-6">
+        <div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#B45309] bg-amber-100/70 px-3 py-1 rounded-full mb-2">
+            <Sparkles className="w-3.5 h-3.5" />
+            {language === 'hi' ? 'वैदिक पूजा एवं अनुष्ठान' : 'Vedic Pujas & Rituals'}
+          </span>
+          <h1 className="text-2xl sm:text-4xl font-bold text-[#2C1810]">
+            {language === 'hi' ? 'पूजा श्रेणियाँ व सूची' : 'Puja Categories & Offerings'}
+          </h1>
+          <p className="text-sm sm:text-base text-[#5C3A28] mt-1.5">
+            {language === 'hi'
+              ? 'बाईं ओर से श्रेणी चुनें, दाईं ओर पूजा देखें और किसी भी पूजा के नाम पर क्लिक करके पूरा विवरण पढ़ें।'
+              : 'Select a category on the left, browse pujas on the right, and click any puja title to view full details.'}
           </p>
         </div>
-      </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white p-3.5 rounded-xl border border-[#E8DFD0] shadow-xs">
-        {/* Category Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 scrollbar-none">
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => setSelectedCategory(cat.id)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                selectedCategory === cat.id
-                  ? 'bg-[#5E141D] text-amber-100 shadow-xs'
-                  : 'text-[#5D3A29] hover:bg-amber-100/50'
-              }`}
-            >
-              {language === 'hi' ? cat.labelHi : cat.labelEn}
-            </button>
-          ))}
-        </div>
-
-        {/* Search Input */}
-        <div className="relative w-full md:w-72 shrink-0">
-          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t.pujasPage.searchPlaceholder}
-            className="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-lg focus:outline-none focus:border-[#D96800] focus:ring-1 focus:ring-[#D96800]"
-          />
-        </div>
-      </div>
-
-      {/* Count Info & AI Advisor Prompt */}
-      <div className="flex items-center justify-between text-xs text-[#7B4D2B] px-1">
-        <span>
-          {language === 'hi'
-            ? `कुल ${filteredPujas.length} पूजा सेवाएं उपलब्ध`
-            : `Showing ${filteredPujas.length} Vedic Puja Services`}
-        </span>
         <button
+          type="button"
           onClick={onOpenAstrology}
-          className="flex items-center gap-1 text-[#D96800] hover:text-[#B75300] font-semibold cursor-pointer"
+          className="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200/80 text-[#5E141D] font-semibold text-sm transition-colors cursor-pointer"
         >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>{language === 'hi' ? 'निर्णय में सहायता हेतु AI से पूछें' : 'Need help choosing? Ask AI'}</span>
+          <Sparkles className="w-4 h-4 text-[#D96800]" />
+          <span>
+            {language === 'hi' ? 'कौन सी पूजा करें? ज्योतिष से पूछें' : 'Unsure which puja? Ask AI'}
+          </span>
         </button>
       </div>
 
-      {/* Puja Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredPujas.map((puja: PujaService) => {
-          const isExpanded = expandedCardId === puja.id;
+      {/* Left Categories + Right Puja List Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        {/* Left Sidebar: 4 Main Categories */}
+        <aside className="lg:col-span-4 bg-white rounded-2xl border border-amber-900/15 shadow-sm p-3 sm:p-4 lg:sticky lg:top-24">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[#7C4D35] px-2 pb-2.5 mb-2 border-b border-amber-900/10">
+            {language === 'hi' ? '4 मुख्य श्रेणियाँ' : '4 Main Categories'}
+          </h2>
 
-          return (
-            <div
-              key={puja.id}
-              className="bg-white rounded-xl border border-[#E8DFD0] hover:border-[#C69214]/60 shadow-xs hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group"
-            >
-              {/* Card Header & Main Info */}
-              <div className="p-5 space-y-3.5">
-                {/* Meta line */}
-                <div className="flex items-center justify-between text-xs text-[#7B4D2B]">
-                  <span className="font-medium text-[#D96800] font-vedic">
-                    {language === 'hi' ? puja.categoryLabelHi : puja.categoryLabelEn}
-                  </span>
-                  <div className="flex items-center gap-1 text-stone-500">
-                    <Clock className="w-3 h-3" />
-                    <span>{language === 'hi' ? puja.durationHi : puja.durationEn}</span>
-                  </div>
-                </div>
-
-                {/* Puja Name */}
-                <div>
-                  <h3 className="text-lg font-bold font-vedic text-[#3F0B12] group-hover:text-[#D96800] transition-colors leading-snug">
-                    {language === 'hi' ? puja.nameHi : puja.nameEn}
-                  </h3>
-                  <p className="text-xs text-[#8B4513] font-medium mt-0.5">
-                    {t.pujasPage.deityLabel}{' '}
-                    <span className="text-[#3F0B12]">
-                      {language === 'hi' ? puja.deityHi : puja.deityEn}
-                    </span>
-                  </p>
-                </div>
-
-                {/* Mantra snippet if present */}
-                {puja.mantraHi && (
-                  <div className="bg-[#FAF6ED] p-2.5 rounded-md border border-[#E8DFD0] text-xs font-vedic text-[#5E141D] italic">
-                    {language === 'hi' ? puja.mantraHi : (puja.mantraEn || puja.mantraHi)}
-                  </div>
-                )}
-
-                {/* Description */}
-                <p className="text-xs sm:text-sm text-[#5D3A29] leading-relaxed line-clamp-3">
-                  {language === 'hi' ? puja.descriptionHi : puja.descriptionEn}
-                </p>
-
-                {/* Recommended For Points */}
-                <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-[#7B4D2B] uppercase">
-                    {t.pujasPage.recommendedForLabel}
-                  </span>
-                  <div className="flex flex-wrap gap-1.5 pt-0.5">
-                    {(language === 'hi' ? puja.recommendedForHi : puja.recommendedForEn)
-                      .slice(0, 3)
-                      .map((rec, idx) => (
-                        <span
-                          key={idx}
-                          className="text-[11px] bg-stone-100 text-[#4A2E1B] px-2 py-0.5 rounded"
-                        >
-                          {rec}
-                        </span>
-                      ))}
-                  </div>
-                </div>
-
-                {/* Expandable Details Section */}
-                {isExpanded && (
-                  <div className="pt-3 border-t border-stone-100 space-y-2.5 text-xs text-[#5D3A29] animate-fadeIn">
-                    <div>
-                      <span className="font-bold text-[#3F0B12]">
-                        {t.pujasPage.detailsTitle}
-                      </span>
-                      <p className="mt-0.5">
-                        {language === 'hi' ? puja.significanceHi : puja.significanceEn}
-                      </p>
+          <div className="flex flex-col gap-2">
+            {CATEGORIES.map((category) => {
+              const isSelected = category.key === selectedCategory;
+              return (
+                <button
+                  key={category.key}
+                  type="button"
+                  onClick={() => setSelectedCategory(category.key)}
+                  className={`w-full text-left px-4 py-3.5 rounded-xl transition-all flex items-center justify-between gap-3 cursor-pointer border ${
+                    isSelected
+                      ? 'bg-[#5E141D] text-amber-50 border-[#5E141D] shadow-md'
+                      : 'bg-[#FFFDF9] hover:bg-amber-50/90 text-[#2C1810] border-amber-900/10'
+                  }`}
+                >
+                  <div>
+                    <div className="font-bold text-sm sm:text-base">
+                      {language === 'hi' ? category.titleHi : category.titleEn}
                     </div>
-                    <div>
-                      <span className="font-bold text-[#3F0B12]">
-                        {t.pujasPage.samagriTitle}
-                      </span>
-                      <p className="mt-0.5 text-stone-600">
-                        {language === 'hi' ? puja.samagriIncludedHi : puja.samagriIncludedEn}
-                      </p>
+                    <div
+                      className={`text-xs mt-0.5 ${
+                        isSelected ? 'text-amber-200/90' : 'text-[#6E4733]'
+                      }`}
+                    >
+                      {language === 'hi' ? category.subtitleHi : category.subtitleEn}
                     </div>
-                    <p className="text-[11px] text-amber-800 bg-amber-50 p-2 rounded border border-amber-200">
-                      {language === 'hi'
-                        ? 'अंतिम दक्षिणा एवं सामग्री अनुष्ठान के स्वरूप (साधारण या सवा लाख जाप) अनुसार तय होती है।'
-                        : 'Final charges depend on ritual scope, mantra repetitions, and samagri.'}
-                    </p>
                   </div>
-                )}
-              </div>
+                  <ArrowRight
+                    className={`w-4 h-4 shrink-0 transition-transform ${
+                      isSelected ? 'text-amber-300 translate-x-0.5' : 'text-[#8C5A3C]'
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </aside>
 
-              {/* Card Footer: Starting Price ₹501 & Actions */}
-              <div className="px-5 py-4 bg-[#FAF6ED] border-t border-[#E8DFD0] flex items-center justify-between gap-3">
-                <div>
-                  <span className="text-[11px] text-stone-500 block leading-tight">
-                    {language === 'hi' ? 'आरंभिक शुल्क' : 'Starting from'}
-                  </span>
-                  <span className="text-lg font-bold text-[#D96800] font-mono tabular-nums leading-tight">
-                    ₹{puja.startingPrice}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => toggleExpand(puja.id)}
-                    className="p-2 text-stone-600 hover:text-[#3F0B12] rounded-md hover:bg-stone-200/50 transition-colors text-xs flex items-center gap-0.5 cursor-pointer"
-                    title={isExpanded ? 'कम विवरण' : 'अधिक विवरण'}
-                  >
-                    {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                  </button>
-
-                  <button
-                    onClick={() => onBookPuja(puja.id)}
-                    className="px-4 py-2 bg-[#D96800] hover:bg-[#B75300] text-white text-xs sm:text-sm font-semibold rounded-lg shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                  >
-                    <span>{t.pujasPage.bookButton}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
+        {/* Right Panel: Pujas of Selected Category */}
+        <div className="lg:col-span-8">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#2C1810]">
+                {language === 'hi' ? activeCategoryObj.titleHi : activeCategoryObj.titleEn}
+              </h2>
+              <p className="text-xs sm:text-sm text-[#6E4733] mt-0.5">
+                {language === 'hi'
+                  ? activeCategoryObj.subtitleHi
+                  : activeCategoryObj.subtitleEn}
+              </p>
             </div>
-          );
-        })}
-      </div>
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-[#5E141D]">
+              {filteredPujas.length}{' '}
+              {language === 'hi' ? 'पूजाएँ' : 'Pujas'}
+            </span>
+          </div>
 
-      {/* Bottom CTA for Custom Puja or Questions */}
-      <div className="bg-[#FAF6ED] rounded-xl p-6 border border-[#E8DFD0] text-center space-y-3">
-        <h3 className="text-lg sm:text-xl font-bold font-vedic text-[#3F0B12]">
-          {language === 'hi'
-            ? 'क्या आप किसी विशेष अनुष्ठान या सवा लाख मंत्र जाप का संकल्प कराना चाहते हैं?'
-            : 'Looking for a specialized multi-day Anushthan or 1.25 Lakh Mantra Jaap?'}
-        </h3>
-        <p className="text-xs sm:text-sm text-[#7B4D2B] max-w-2xl mx-auto">
-          {language === 'hi'
-            ? 'आचार्य योगेश उपाध्याय जी से सीधे परामर्श करें। यजमान के नाम व गोत्र से काशी विश्वनाथ क्षेत्र में विशेष संपुटित अनुष्ठान का आयोजन किया जाता है।'
-            : 'Consult directly with Acharya Yogesh Upadhyay Ji for customized scriptural Vedic resolutions in Kashi.'}
-        </p>
-        <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-          <a
-            href="https://wa.me/918210803558"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs sm:text-sm rounded-lg transition-colors"
-          >
-            WhatsApp: +91 8210803558
-          </a>
-          <button
-            onClick={onOpenAstrology}
-            className="px-5 py-2.5 bg-[#5E141D] hover:bg-[#3F0B12] text-amber-100 font-semibold text-xs sm:text-sm rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
-          >
-            <Sparkles className="w-4 h-4 text-amber-400" />
-            <span>{language === 'hi' ? 'AI ज्योतिष से सुझाव लें' : 'Get Suggestions from AI'}</span>
-          </button>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            {filteredPujas.map((puja) => {
+              const title = language === 'hi' ? puja.nameHi : puja.nameEn;
+              const desc = language === 'hi' ? puja.shortDescHi : puja.shortDescEn;
+              const duration = language === 'hi' ? puja.durationHi : puja.durationEn;
+
+              return (
+                <article
+                  key={puja.id}
+                  className="bg-white rounded-2xl border border-amber-900/15 hover:border-amber-700/40 shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between"
+                >
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => onOpenPujaDetail(puja.id)}
+                      className="text-left group cursor-pointer"
+                    >
+                      <h3 className="text-lg font-bold text-[#2C1810] group-hover:text-[#5E141D] underline-offset-4 group-hover:underline transition-colors">
+                        {title}
+                      </h3>
+                    </button>
+
+                    <p className="text-sm text-[#5C3A28] mt-2 leading-relaxed">
+                      {desc}
+                    </p>
+
+                    {duration && (
+                      <p className="text-xs font-medium text-[#7C4D35] mt-3">
+                        {language === 'hi' ? 'अनुमानित समय: ' : 'Estimated duration: '}
+                        <span className="font-semibold text-[#2C1810]">{duration}</span>
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="mt-5 pt-4 border-t border-amber-900/10 flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onOpenPujaDetail(puja.id)}
+                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#5E141D] hover:text-[#3F0B12] px-3 py-2 rounded-lg hover:bg-amber-50 transition-colors cursor-pointer"
+                    >
+                      <BookOpen className="w-4 h-4" />
+                      <span>{language === 'hi' ? 'विवरण देखें' : 'View Details'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onBookPuja(puja.id)}
+                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold bg-[#5E141D] hover:bg-[#3F0B12] text-amber-50 px-3.5 py-2 rounded-lg transition-colors cursor-pointer"
+                    >
+                      <CalendarCheck className="w-4 h-4 text-amber-300" />
+                      <span>{language === 'hi' ? 'पूजा बुक करें' : 'Book Puja'}</span>
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
