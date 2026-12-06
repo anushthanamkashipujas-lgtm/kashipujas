@@ -11,108 +11,7 @@ import {
   CalendarCheck,
 } from 'lucide-react';
 import { Language, TRANSLATIONS } from '../data/translations.ts';
-
-interface NavPujaItem {
-  id: string;
-  nameHi: string;
-  nameEn: string;
-  durationHi: string;
-  durationEn: string;
-}
-
-interface NavPujaCategory {
-  key: string;
-  titleHi: string;
-  titleEn: string;
-  pujas: NavPujaItem[];
-}
-
-const NAV_PUJA_CATEGORIES: NavPujaCategory[] = [
-  {
-    key: 'rudra-shiva',
-    titleHi: 'रुद्र एवं शिव अनुष्ठान',
-    titleEn: 'Rudra & Shiva Rituals',
-    pujas: [
-      {
-        id: 'rudrabhishek',
-        nameHi: 'रुद्राभिषेक पूजन',
-        nameEn: 'Rudrabhishek Puja',
-        durationHi: '2–3 घंटे',
-        durationEn: '2–3 hrs',
-      },
-      {
-        id: 'mahamrityunjaya-jaap',
-        nameHi: 'महामृत्युंजय मंत्र जाप',
-        nameEn: 'Mahamrityunjaya Mantra Jaap',
-        durationHi: '1–3 दिन',
-        durationEn: '1–3 days',
-      },
-    ],
-  },
-  {
-    key: 'graha-shanti',
-    titleHi: 'नवग्रह एवं दोष निवारण',
-    titleEn: 'Navagraha & Dosha Shanti',
-    pujas: [
-      {
-        id: 'navagraha-shanti',
-        nameHi: 'नवग्रह शांति हवन',
-        nameEn: 'Navagraha Shanti Havan',
-        durationHi: '2–3 घंटे',
-        durationEn: '2–3 hrs',
-      },
-      {
-        id: 'kaal-sarp-shanti',
-        nameHi: 'कालसर्प दोष निवारण पूजा',
-        nameEn: 'Kaal Sarp Dosha Nivaran',
-        durationHi: '2.5 घंटे',
-        durationEn: '2.5 hrs',
-      },
-    ],
-  },
-  {
-    key: 'griha-vastu',
-    titleHi: 'गृह, वास्तु एवं मांगलिक',
-    titleEn: 'Griha, Vastu & Mangalik',
-    pujas: [
-      {
-        id: 'griha-pravesh',
-        nameHi: 'गृह प्रवेश एवं वास्तु शांति',
-        nameEn: 'Griha Pravesh & Vastu Shanti',
-        durationHi: '2–3 घंटे',
-        durationEn: '2–3 hrs',
-      },
-      {
-        id: 'satyanarayan-katha',
-        nameHi: 'सत्यनारायण कथा एवं पूजन',
-        nameEn: 'Satyanarayan Katha & Puja',
-        durationHi: '2 घंटे',
-        durationEn: '2 hrs',
-      },
-    ],
-  },
-  {
-    key: 'special-sankalp',
-    titleHi: 'विशेष संकल्प एवं पाठ',
-    titleEn: 'Special Sankalp & Path',
-    pujas: [
-      {
-        id: 'sundarkand-path',
-        nameHi: 'सुंदरकांड पाठ एवं हनुमत पूजन',
-        nameEn: 'Sundarkand Path & Hanuman Puja',
-        durationHi: '2 घंटे',
-        durationEn: '2 hrs',
-      },
-      {
-        id: 'durga-saptashati-path',
-        nameHi: 'दुर्गा सप्तशती पाठ',
-        nameEn: 'Durga Saptashati Path',
-        durationHi: '2.5–3 घंटे',
-        durationEn: '2.5–3 hrs',
-      },
-    ],
-  },
-];
+import { KASHI_PUJA_CATEGORIES, KASHI_PUJAS } from '../data/kashiPujas.ts';
 
 interface NavbarProps {
   currentTab: 'home' | 'puja' | 'booking' | 'contact';
@@ -141,15 +40,17 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const t = TRANSLATIONS[language];
 
-  // केवल उसी श्रेणी को लें जिस पर अभी कर्सर है
   const activeCategory = hoveredCategoryKey
-    ? NAV_PUJA_CATEGORIES.find((cat) => cat.key === hoveredCategoryKey) || null
+    ? KASHI_PUJA_CATEGORIES.find((cat) => cat.key === hoveredCategoryKey) || null
     : null;
 
-  // केवल उसी पूजा को लें जिस पर अभी कर्सर है
+  const activeCategoryPujas = activeCategory
+    ? KASHI_PUJAS.filter((p) => p.categoryKey === activeCategory.key)
+    : [];
+
   const activePuja =
     activeCategory && hoveredPujaId
-      ? activeCategory.pujas.find((p) => p.id === hoveredPujaId) || null
+      ? activeCategoryPujas.find((p) => p.id === hoveredPujaId) || null
       : null;
 
   const resetFlyout = () => {
@@ -197,7 +98,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </a>
           <span className="text-amber-400/50">·</span>
           <a
-            href="https://wa.me/918210803558?text=%E0%A4%B9%E0%A4%B0%20%E0%A4%B9%E0%A4%B0%20%E0%A4%AE%E0%A4%B9%E0%A4%BE%E0%A4%A6%E0%A5%87%E0%A4%B5!%20%E0%A4%86%E0%A4%9A%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%AF%20%E0%A4%AF%E0%A5%8B%E0%A4%97%E0%A5%87%E0%A4%B6%20%E0%A4%89%E0%A4%AA%E0%A4%BE%E0%A4%A7%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%AF%20%E0%A4%9C%E0%A5%80%20%E0%A4%B8%E0%A5%87%20%E0%A4%AA%E0%A5%82%E0%A4%9C%E0%A4%BE%20%E0%A4%B5%E0%A4%85%E0%A4%A8%E0%A5%81%E0%A4%B7%E0%A5%8D%E0%A4%A0%E0%A4%BE%E0%A4%A8%20%E0%A4%AA%E0%A4%B0%E0%A4%BE%E0%A4%AE%E0%A4%B0%E0%A5%8D%E0%A4%B6%20%E0%A4%B9%E0%A5%87%E0%A4%A4%E0%A5%81%E0%A5%A4"
+            href="https://wa.me/918210803558?text=%E0%A4%B9%E0%A4%B0%20%E0%A4%B9%E0%A4%B0%20%E0%A4%AE%E0%A4%B9%E0%A4%BE%E0%A4%A6%E0%A5%87%E0%A4%B5!%20%E0%A4%86%E0%A4%9A%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%AF%20%E0%A4%AF%E0%A5%8B%E0%A4%97%E0%A5%87%E0%A4%B6%20%E0%A4%89%E0%A4%AA%E0%A4%BE%E0%A4%A7%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%AF%20%E0%A4%9C%E0%A5%80%20%E0%A4%B8%E0%A5%87%20%E0%A4%AA%E0%A5%82%E0%A4%9C%E0%A4%BE%20%E0%A4%B5%20%E0%A4%85%E0%A4%A8%E0%A5%81%E0%A4%B7%E0%A5%8D%E0%A4%A0%E0%A4%BE%E0%A4%A8%20%E0%A4%AA%E0%A4%B0%E0%A4%BE%E0%A4%AE%E0%A4%B0%E0%A5%8D%E0%A4%B6%20%E0%A4%B9%E0%A5%87%E0%A4%A4%E0%A5%81%E0%A5%A4"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 text-emerald-300 hover:text-emerald-200 transition-colors"
@@ -206,7 +107,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span>WhatsApp</span>
           </a>
           <span className="text-amber-400/50">·</span>
-          {/* Language Switcher */}
           <div className="flex items-center bg-black/25 rounded px-1 py-0.5">
             <button
               onClick={() => setLanguage('hi')}
@@ -236,7 +136,6 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Main Top Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-8 h-20">
-          {/* Zone 1: Brand Wordmark */}
           <button
             onClick={() => handleNavClick('home')}
             className="flex items-center gap-3 text-left shrink-0 group focus:outline-none"
@@ -254,7 +153,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </button>
 
-          {/* Zone 2: Point-by-Point Hover Cascading Menu */}
           <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-[#4A2E1B]">
             <button
               onClick={() => handleNavClick('home')}
@@ -291,9 +189,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               {pujaMenuOpen && (
                 <div className="absolute left-0 top-full pt-0 z-50 flex items-start shadow-2xl">
-                  {/* Step 1: 4 Categories */}
-                  <div className="w-64 bg-[#F7F1E5] border border-[#D9C7A8] divide-y divide-[#E4D5BC]">
-                    {NAV_PUJA_CATEGORIES.map((category) => {
+                  {/* Column 1: 4 Categories */}
+                  <div className="w-72 bg-[#F7F1E5] border border-[#D9C7A8] divide-y divide-[#E4D5BC]">
+                    {KASHI_PUJA_CATEGORIES.map((category) => {
                       const isCatActive = category.key === hoveredCategoryKey;
                       return (
                         <button
@@ -319,13 +217,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                     })}
                   </div>
 
-                  {/* Step 2: Only Pujas of the currently hovered Category */}
+                  {/* Column 2: Only Pujas of hovered Category */}
                   {activeCategory && (
                     <div
-                      className="w-72 bg-white border-y border-r border-[#D9C7A8] divide-y divide-[#EFE5D4]"
+                      className="w-80 max-h-[70vh] overflow-y-auto bg-white border-y border-r border-[#D9C7A8] divide-y divide-[#EFE5D4]"
                       onMouseLeave={() => setHoveredPujaId(null)}
                     >
-                      {activeCategory.pujas.map((puja) => {
+                      {activeCategoryPujas.map((puja, idx) => {
                         const isPujaActive = puja.id === hoveredPujaId;
                         return (
                           <button
@@ -333,25 +231,25 @@ export const Navbar: React.FC<NavbarProps> = ({
                             type="button"
                             onMouseEnter={() => setHoveredPujaId(puja.id)}
                             onClick={() => handleSelectDetail(puja.id)}
-                            className={`w-full text-left px-3.5 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                            className={`w-full text-left px-3.5 py-2 text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                               isPujaActive
                                 ? 'bg-[#D96800] text-white font-semibold'
                                 : 'text-[#2C1810] hover:bg-amber-50'
                             }`}
                           >
                             <span>
-                              {language === 'hi' ? puja.nameHi : puja.nameEn}
+                              {idx + 1}. {language === 'hi' ? puja.nameHi : puja.nameEn}
                             </span>
-                            <ChevronRight className="w-4 h-4 shrink-0" />
+                            <ChevronRight className="w-3.5 h-3.5 shrink-0" />
                           </button>
                         );
                       })}
                     </div>
                   )}
 
-                  {/* Step 3: Only Details & Actions of the currently hovered Puja */}
+                  {/* Column 3: Only Details & Actions of hovered Puja */}
                   {activePuja && (
-                    <div className="w-60 bg-[#FFFDF9] border-y border-r border-[#D9C7A8] p-3.5 space-y-2.5">
+                    <div className="w-64 bg-[#FFFDF9] border-y border-r border-[#D9C7A8] p-3.5 space-y-2.5">
                       <div className="border-b border-[#E8DFD0] pb-2">
                         <div className="text-xs font-bold text-[#5E141D]">
                           {language === 'hi' ? activePuja.nameHi : activePuja.nameEn}
@@ -427,7 +325,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           </nav>
 
-          {/* Zone 3: 1 Primary Action */}
           <div className="hidden sm:flex items-center gap-3 shrink-0">
             <button
               onClick={() => handleNavClick('booking')}
@@ -437,7 +334,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           </div>
 
-          {/* Mobile Menu Hamburger */}
           <div className="flex lg:hidden items-center gap-2">
             <button
               onClick={() => onOpenAstrology()}
@@ -480,13 +376,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <span>{t.nav.pujas}</span>
                 <span className="text-xs font-normal underline">
-                  {language === 'hi' ? 'सभी देखें' : 'All'}
+                  {language === 'hi' ? 'सभी (101) देखें' : 'All (101)'}
                 </span>
               </button>
 
               <div className="divide-y divide-[#E8DFD0] border-t border-[#E8DFD0]">
-                {NAV_PUJA_CATEGORIES.map((cat) => {
+                {KASHI_PUJA_CATEGORIES.map((cat) => {
                   const expanded = mobileExpandedCat === cat.key;
+                  const catPujas = KASHI_PUJAS.filter((p) => p.categoryKey === cat.key);
                   return (
                     <div key={cat.key} className="bg-white">
                       <button
@@ -506,7 +403,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                       {expanded && (
                         <div className="bg-[#FFFDF9] px-4 py-2 space-y-1.5 border-t border-[#F0E6D6]">
-                          {cat.pujas.map((puja) => (
+                          {catPujas.map((puja) => (
                             <div
                               key={puja.id}
                               className="flex items-center justify-between gap-2 py-1 text-sm"
