@@ -277,14 +277,14 @@ export const Navbar: React.FC<NavbarProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleSelectDetail = (pujaId: string) => {
+  const handleSelectAbout = (pujaId: string) => {
     resetFlyout();
     closeSearchModal();
     setMobileMenuOpen(false);
     onOpenPujaDetail(pujaId);
   };
 
-  const handleSelectBook = (pujaId: string) => {
+  const handleSelectBookNow = (pujaId: string) => {
     resetFlyout();
     closeSearchModal();
     setMobileMenuOpen(false);
@@ -416,6 +416,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 {pujaMenuOpen && (
                   <div className="absolute left-0 top-full pt-0 z-50 flex items-start shadow-2xl">
+                    {/* Step 1: 4 Main Categories */}
                     <div className="w-64 bg-[#F7F1E5] border border-[#D9C7A8] divide-y divide-[#E4D5BC] shrink-0">
                       {KASHI_PUJA_CATEGORIES.map((category, index) => {
                         const isCatActive = category.key === hoveredCategoryKey;
@@ -447,6 +448,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       })}
                     </div>
 
+                    {/* Step 2: Sub-options of hovered Category */}
                     {hoveredCategoryKey && subGroups.length > 0 && (
                       <div
                         className="w-64 bg-white border-y border-r border-[#D9C7A8] divide-y divide-[#EFE5D4] shrink-0"
@@ -483,6 +485,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       </div>
                     )}
 
+                    {/* Step 3: Pujas inside hovered Sub-option */}
                     {activeSubGroup && (
                       <div
                         className="w-80 max-h-[72vh] overflow-y-auto bg-white border-y border-r border-[#D9C7A8] divide-y divide-[#EFE5D4] shrink-0"
@@ -495,7 +498,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                               key={puja.id}
                               type="button"
                               onMouseEnter={() => setHoveredPujaId(puja.id)}
-                              onClick={() => handleSelectDetail(puja.id)}
+                              onClick={() => handleSelectAbout(puja.id)}
                               className={`w-full text-left px-3.5 py-2 text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                 isPujaActive
                                   ? 'bg-[#5E141D] text-amber-100 font-semibold'
@@ -513,46 +516,25 @@ export const Navbar: React.FC<NavbarProps> = ({
                       </div>
                     )}
 
+                    {/* Step 4: Only 2 Options on hovered Puja -> About & Book Now */}
                     {activePuja && (
-                      <div className="w-60 bg-[#FFFDF9] border-y border-r border-[#D9C7A8] p-3.5 space-y-2.5 shrink-0">
-                        <div className="border-b border-[#E8DFD0] pb-2">
-                          <div className="text-xs font-bold text-[#5E141D]">
-                            {language === 'hi'
-                              ? activePuja.nameHi
-                              : activePuja.nameEn}
-                          </div>
-                          <div className="text-[11px] text-[#6E4733] mt-0.5">
-                            {language === 'hi' ? 'अवधि: ' : 'Duration: '}
-                            {language === 'hi'
-                              ? activePuja.durationHi
-                              : activePuja.durationEn}
-                          </div>
-                        </div>
-
+                      <div className="w-52 bg-[#FFFDF9] border-y border-r border-[#D9C7A8] p-2.5 space-y-1.5 shrink-0">
                         <button
                           type="button"
-                          onClick={() => handleSelectDetail(activePuja.id)}
-                          className="w-full text-left px-3 py-2 rounded text-xs font-semibold text-[#1D4ED8] hover:bg-amber-100/70 flex items-center gap-2 transition-colors cursor-pointer"
+                          onClick={() => handleSelectAbout(activePuja.id)}
+                          className="w-full text-left px-3 py-2 rounded text-xs font-bold text-[#1D4ED8] hover:bg-amber-100/70 flex items-center gap-2 transition-colors cursor-pointer"
                         >
-                          <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                          <span>
-                            {language === 'hi'
-                              ? 'पूजा विवरण पेज खोलें'
-                              : 'Open Puja Details'}
-                          </span>
+                          <BookOpen className="w-4 h-4 shrink-0" />
+                          <span>About</span>
                         </button>
 
                         <button
                           type="button"
-                          onClick={() => handleSelectBook(activePuja.id)}
-                          className="w-full text-left px-3 py-2 rounded text-xs font-semibold bg-[#5E141D] text-amber-50 hover:bg-[#3F0B12] flex items-center gap-2 transition-colors cursor-pointer"
+                          onClick={() => handleSelectBookNow(activePuja.id)}
+                          className="w-full text-left px-3 py-2 rounded text-xs font-bold bg-[#5E141D] text-amber-50 hover:bg-[#3F0B12] flex items-center gap-2 transition-colors cursor-pointer"
                         >
-                          <CalendarCheck className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                          <span>
-                            {language === 'hi'
-                              ? 'पूजा बुक करें'
-                              : 'Book This Puja'}
-                          </span>
+                          <CalendarCheck className="w-4 h-4 text-amber-300 shrink-0" />
+                          <span>Book Now</span>
                         </button>
                       </div>
                     )}
@@ -711,7 +693,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                                   >
                                     <button
                                       type="button"
-                                      onClick={() => handleSelectDetail(puja.id)}
+                                      onClick={() => handleSelectAbout(puja.id)}
                                       className="text-left text-[#1D4ED8] font-medium hover:underline"
                                     >
                                       {language === 'hi'
@@ -720,10 +702,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                                     </button>
                                     <button
                                       type="button"
-                                      onClick={() => handleSelectBook(puja.id)}
+                                      onClick={() => handleSelectBookNow(puja.id)}
                                       className="text-xs px-2.5 py-1 rounded bg-[#5E141D] text-amber-50 font-semibold shrink-0"
                                     >
-                                      {language === 'hi' ? 'बुक करें' : 'Book'}
+                                      Book Now
                                     </button>
                                   </div>
                                 ))}
@@ -865,7 +847,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <div>
                       <button
                         type="button"
-                        onClick={() => handleSelectDetail(puja.id)}
+                        onClick={() => handleSelectAbout(puja.id)}
                         className="text-left text-sm sm:text-base font-bold text-[#1D4ED8] hover:text-[#5E141D] hover:underline cursor-pointer"
                       >
                         {language === 'hi' ? puja.nameHi : puja.nameEn}
@@ -881,17 +863,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
-                        onClick={() => handleSelectDetail(puja.id)}
+                        onClick={() => handleSelectAbout(puja.id)}
                         className="px-2.5 py-1.5 rounded-lg border border-amber-900/20 text-xs font-semibold text-[#2C1810] hover:bg-amber-100 cursor-pointer"
                       >
-                        {language === 'hi' ? 'विवरण' : 'Details'}
+                        About
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleSelectBook(puja.id)}
+                        onClick={() => handleSelectBookNow(puja.id)}
                         className="px-3 py-1.5 rounded-lg bg-[#5E141D] hover:bg-[#3F0B12] text-amber-50 text-xs font-semibold cursor-pointer"
                       >
-                        {language === 'hi' ? 'बुक करें' : 'Book'}
+                        Book Now
                       </button>
                     </div>
                   </div>
