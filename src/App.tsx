@@ -1,4 +1,3 @@
-
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -18,19 +17,9 @@ import { MessageCircle, Sparkles } from 'lucide-react';
 
 export default function App() {
   const [language, setLanguage] = useState<Language>('hi');
-
-  const [currentTab, setCurrentTab] = useState<
-    'home' | 'puja' | 'booking' | 'contact'
-  >('home');
-
-  const [preselectedPujaId, setPreselectedPujaId] = useState<
-    string | undefined
-  >(undefined);
-
-  const [selectedPujaId, setSelectedPujaId] = useState<
-    string | undefined
-  >(undefined);
-
+  const [currentTab, setCurrentTab] = useState<'home' | 'puja' | 'booking' | 'contact'>('home');
+  const [preselectedPujaId, setPreselectedPujaId] = useState<string | undefined>(undefined);
+  const [selectedPujaId, setSelectedPujaId] = useState<string | undefined>(undefined);
   const [isAstrologyOpen, setIsAstrologyOpen] = useState(false);
 
   const handleBookPuja = (pujaId: string) => {
@@ -41,6 +30,7 @@ export default function App() {
 
   const handleOpenPujaDetail = (pujaId: string) => {
     setSelectedPujaId(pujaId);
+    setCurrentTab('puja');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -49,15 +39,9 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleNavigate = (
-    tab: 'home' | 'puja' | 'booking' | 'contact'
-  ) => {
+  const handleNavigate = (tab: 'home' | 'puja' | 'booking' | 'contact') => {
     setCurrentTab(tab);
-
-    if (tab !== 'puja') {
-      setSelectedPujaId(undefined);
-    }
-
+    setSelectedPujaId(undefined);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -69,6 +53,8 @@ export default function App() {
         language={language}
         setLanguage={setLanguage}
         onOpenAstrology={() => setIsAstrologyOpen(true)}
+        onOpenPujaDetail={handleOpenPujaDetail}
+        onBookPuja={handleBookPuja}
       />
 
       <main className="flex-1">
