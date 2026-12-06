@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   Phone,
   MessageCircle,
@@ -220,7 +220,38 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
+  const closeTimerRef = useRef<number | null>(null);
   const t = TRANSLATIONS[language];
+
+  const clearCloseTimer = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  const openFlyout = () => {
+    clearCloseTimer();
+    setPujaMenuOpen(true);
+  };
+
+  const scheduleCloseFlyout = () => {
+    clearCloseTimer();
+    closeTimerRef.current = window.setTimeout(() => {
+      setPujaMenuOpen(false);
+      setHoveredCategoryKey(null);
+      setHoveredSubGroupKey(null);
+      setHoveredPujaId(null);
+    }, 220);
+  };
+
+  const resetFlyoutImmediate = () => {
+    clearCloseTimer();
+    setPujaMenuOpen(false);
+    setHoveredCategoryKey(null);
+    setHoveredSubGroupKey(null);
+    setHoveredPujaId(null);
+  };
 
   const subGroups = useMemo(() => {
     if (!hoveredCategoryKey) return [];
@@ -251,18 +282,11 @@ export const Navbar: React.FC<NavbarProps> = ({
     );
   }, [searchTerm]);
 
-  const resetFlyout = () => {
-    setPujaMenuOpen(false);
-    setHoveredCategoryKey(null);
-    setHoveredSubGroupKey(null);
-    setHoveredPujaId(null);
-  };
-
   const openSearchModal = () => {
     setSearchTerm('');
     setSearchOpen(true);
     setMobileMenuOpen(false);
-    resetFlyout();
+    resetFlyoutImmediate();
   };
 
   const closeSearchModal = () => {
@@ -273,19 +297,19 @@ export const Navbar: React.FC<NavbarProps> = ({
   const handleNavClick = (tab: 'home' | 'puja' | 'booking' | 'contact') => {
     setCurrentTab(tab);
     setMobileMenuOpen(false);
-    resetFlyout();
+    resetFlyoutImmediate();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSelectAbout = (pujaId: string) => {
-    resetFlyout();
+    resetFlyoutImmediate();
     closeSearchModal();
     setMobileMenuOpen(false);
     onOpenPujaDetail(pujaId);
   };
 
   const handleSelectBookNow = (pujaId: string) => {
-    resetFlyout();
+    resetFlyoutImmediate();
     closeSearchModal();
     setMobileMenuOpen(false);
     onBookPuja(pujaId);
@@ -390,10 +414,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {t.nav.home}
               </button>
 
+              {/* Cascading Flyout Menu — stays open smoothly across all 4 columns */}
               <div
                 className="relative"
-                onMouseEnter={() => setPujaMenuOpen(true)}
-                onMouseLeave={resetFlyout}
+                onMouseEnter={openFlyout}
+                onMouseLeave={scheduleCloseFlyout}
               >
                 <button
                   type="button"
@@ -415,9 +440,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
 
                 {pujaMenuOpen && (
-                  <div className="absolute left-0 top-full pt-0 z-50 flex items-start shadow-2xl">
-                    {/* Step 1: 4 Main Categories */}
-                    <div className="w-64 bg-[#F7F1E5] border border-[#D9C7A8] divide-y divide-[#E4D5BC] shrink-0">
+                  <div
+                    className="absolute left-0 top-full pt-0 z-50 flex items-start shadow-2xl"
+                    onMouseEnter={clearCloseTimer}
+                    onMouseLeave={scheduleCloseFlyout}
+                  >
+                    {/* Column 1: 4 Main Categories */}
+                    <div className="w-60 bg-[#F7F1E5] border border-[#D9C7A8] divide-y divide-[#E4D5BC] shrink-0">
                       {KASHI_PUJA_CATEGORIES.map((category, index) => {
                         const isCatActive = category.key === hoveredCategoryKey;
                         return (
@@ -448,15 +477,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                       })}
                     </div>
 
-                    {/* Step 2: Sub-options of hovered Category */}
+                    {/* Column 2: Sub-groups of hovered Category */}
                     {hoveredCategoryKey && subGroups.length > 0 && (
-                      <div
-                        className="w-64 bg-white border-y border-r border-[#D9C7A8] divide-y divide-[#EFE5D4] shrink-0"
-                        onMouseLeave={() => {
-                          setHoveredSubGroupKey(null);
-                          setHoveredPujaId(null);
-                        }}
-                      >
+                      <div className="w-60 bg-white border-y border-r border-[#D9C7A8] divide-y divide-[#EFE5D4] shrink-0">
                         {subGroups.map((sg, idx) => {
                           const isSubActive = sg.key === hoveredSubGroupKey;
                           return (
@@ -485,12 +508,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                       </div>
                     )}
 
-                    {/* Step 3: Pujas inside hovered Sub-option */}
+                    {/* Column 3: Pujas inside hovered Sub-group */}
                     {activeSubGroup && (
-                      <div
-                        className="w-80 max-h-[72vh] overflow-y-auto bg-white border-y border-r border-[#D9C7A8] divide-y divide-[#EFE5D4] shrink-0"
-                        onMouseLeave={() => setHoveredPujaId(null)}
-                      >
+                      <div className="w-72 max-h-[72vh] overflow-y-auto bg-white border-y border-r border-[#D9C7A8] divide-y divide-[#EFE5D4] shrink-0">
                         {activeSubGroup.pujas.map((puja, idx) => {
                           const isPujaActive = puja.id === hoveredPujaId;
                           return (
@@ -516,25 +536,39 @@ export const Navbar: React.FC<NavbarProps> = ({
                       </div>
                     )}
 
-                    {/* Step 4: Only 2 Options on hovered Puja -> About & Book Now */}
+                    {/* Column 4: About & Book Now for hovered Puja */}
                     {activePuja && (
-                      <div className="w-52 bg-[#FFFDF9] border-y border-r border-[#D9C7A8] p-2.5 space-y-1.5 shrink-0">
+                      <div className="w-56 bg-gradient-to-b from-[#FFF8EB] to-[#FFFDF9] border-y border-r border-[#D9C7A8] p-3 space-y-2 shrink-0">
+                        <div className="text-[11px] font-bold text-[#5E141D] border-b border-[#E8DFD0] pb-1.5 leading-snug">
+                          {language === 'hi'
+                            ? activePuja.nameHi
+                            : activePuja.nameEn}
+                        </div>
+
                         <button
                           type="button"
                           onClick={() => handleSelectAbout(activePuja.id)}
-                          className="w-full text-left px-3 py-2 rounded text-xs font-bold text-[#1D4ED8] hover:bg-amber-100/70 flex items-center gap-2 transition-colors cursor-pointer"
+                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-bold bg-amber-100/80 text-[#5E141D] hover:bg-amber-200 flex items-center gap-2 transition-colors cursor-pointer"
                         >
-                          <BookOpen className="w-4 h-4 shrink-0" />
-                          <span>About</span>
+                          <BookOpen className="w-4 h-4 text-[#D96800] shrink-0" />
+                          <span>
+                            {language === 'hi'
+                              ? 'About (पूजा विवरण)'
+                              : 'About Puja'}
+                          </span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleSelectBookNow(activePuja.id)}
-                          className="w-full text-left px-3 py-2 rounded text-xs font-bold bg-[#5E141D] text-amber-50 hover:bg-[#3F0B12] flex items-center gap-2 transition-colors cursor-pointer"
+                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-bold bg-[#5E141D] text-amber-50 hover:bg-[#3F0B12] flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
                         >
                           <CalendarCheck className="w-4 h-4 text-amber-300 shrink-0" />
-                          <span>Book Now</span>
+                          <span>
+                            {language === 'hi'
+                              ? 'Book Now (बुक करें)'
+                              : 'Book Now'}
+                          </span>
                         </button>
                       </div>
                     )}
@@ -700,13 +734,22 @@ export const Navbar: React.FC<NavbarProps> = ({
                                         ? puja.nameHi
                                         : puja.nameEn}
                                     </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleSelectBookNow(puja.id)}
-                                      className="text-xs px-2.5 py-1 rounded bg-[#5E141D] text-amber-50 font-semibold shrink-0"
-                                    >
-                                      Book Now
-                                    </button>
+                                    <div className="flex items-center gap-1.5 shrink-0">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleSelectAbout(puja.id)}
+                                        className="text-xs px-2 py-1 rounded border border-amber-900/20 text-[#5E141D] font-semibold"
+                                      >
+                                        About
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleSelectBookNow(puja.id)}
+                                        className="text-xs px-2.5 py-1 rounded bg-[#5E141D] text-amber-50 font-semibold"
+                                      >
+                                        Book Now
+                                      </button>
+                                    </div>
                                   </div>
                                 ))}
                               </div>
