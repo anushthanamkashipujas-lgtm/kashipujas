@@ -135,36 +135,44 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [pujaMenuOpen, setPujaMenuOpen] = useState(false);
-  const [hoveredCategoryKey, setHoveredCategoryKey] = useState<string>(
-    NAV_PUJA_CATEGORIES[0].key
-  );
+  const [hoveredCategoryKey, setHoveredCategoryKey] = useState<string | null>(null);
   const [hoveredPujaId, setHoveredPujaId] = useState<string | null>(null);
   const [mobileExpandedCat, setMobileExpandedCat] = useState<string | null>(null);
 
   const t = TRANSLATIONS[language];
 
-  const activeCategory =
-    NAV_PUJA_CATEGORIES.find((cat) => cat.key === hoveredCategoryKey) ||
-    NAV_PUJA_CATEGORIES[0];
+  // केवल उसी श्रेणी को लें जिस पर अभी कर्सर है
+  const activeCategory = hoveredCategoryKey
+    ? NAV_PUJA_CATEGORIES.find((cat) => cat.key === hoveredCategoryKey) || null
+    : null;
 
+  // केवल उसी पूजा को लें जिस पर अभी कर्सर है
   const activePuja =
-    activeCategory.pujas.find((p) => p.id === hoveredPujaId) || null;
+    activeCategory && hoveredPujaId
+      ? activeCategory.pujas.find((p) => p.id === hoveredPujaId) || null
+      : null;
+
+  const resetFlyout = () => {
+    setPujaMenuOpen(false);
+    setHoveredCategoryKey(null);
+    setHoveredPujaId(null);
+  };
 
   const handleNavClick = (tab: 'home' | 'puja' | 'booking' | 'contact') => {
     setCurrentTab(tab);
     setMobileMenuOpen(false);
-    setPujaMenuOpen(false);
+    resetFlyout();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSelectDetail = (pujaId: string) => {
-    setPujaMenuOpen(false);
+    resetFlyout();
     setMobileMenuOpen(false);
     onOpenPujaDetail(pujaId);
   };
 
   const handleSelectBook = (pujaId: string) => {
-    setPujaMenuOpen(false);
+    resetFlyout();
     setMobileMenuOpen(false);
     onBookPuja(pujaId);
   };
@@ -189,7 +197,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </a>
           <span className="text-amber-400/50">·</span>
           <a
-            href="https://wa.me/918210803558?text=%E0%A4%B9%E0%A4%B0%20%E0%A4%B9%E0%A4%B0%20%E0%A4%AE%E0%A4%B9%E0%A4%BE%E0%A4%A6%E0%A5%87%E0%A4%B5!%20%E0%A4%86%E0%A4%9A%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%AF%20%E0%A4%AF%E0%A5%8B%E0%A4%97%E0%A5%87%E0%A4%B6%20%E0%A4%89%E0%A4%AA%E0%A4%BE%E0%A4%A7%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%AF%20%E0%A4%9C%E0%A5%80%20%E0%A4%B8%E0%A5%87%20%E0%A4%AA%E0%A5%82%E0%A4%9C%E0%A4%BE%20%E0%A4%B5%20%E0%A4%85%E0%A4%A8%E0%A5%81%E0%A4%B7%E0%A5%8D%E0%A4%A0%E0%A4%BE%E0%A4%A8%20%E0%A4%AA%E0%A4%B0%E0%A4%BE%E0%A4%AE%E0%A4%B0%E0%A5%8D%E0%A4%B6%20%E0%A4%B9%E0%A5%87%E0%A4%A4%E0%A5%81%E0%A5%A4"
+            href="https://wa.me/918210803558?text=%E0%A4%B9%E0%A4%B0%20%E0%A4%B9%E0%A4%B0%20%E0%A4%AE%E0%A4%B9%E0%A4%BE%E0%A4%A6%E0%A5%87%E0%A4%B5!%20%E0%A4%86%E0%A4%9A%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%AF%20%E0%A4%AF%E0%A5%8B%E0%A4%97%E0%A5%87%E0%A4%B6%20%E0%A4%89%E0%A4%AA%E0%A4%BE%E0%A4%A7%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%AF%20%E0%A4%9C%E0%A5%80%20%E0%A4%B8%E0%A5%87%20%E0%A4%AA%E0%A5%82%E0%A4%9C%E0%A4%BE%20%E0%A4%B5%E0%A4%85%E0%A4%A8%E0%A5%81%E0%A4%B7%E0%A5%8D%E0%A4%A0%E0%A4%BE%E0%A4%A8%20%E0%A4%AA%E0%A4%B0%E0%A4%BE%E0%A4%AE%E0%A4%B0%E0%A5%8D%E0%A4%B6%20%E0%A4%B9%E0%A5%87%E0%A4%A4%E0%A5%81%E0%A5%A4"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 text-emerald-300 hover:text-emerald-200 transition-colors"
@@ -246,7 +254,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </button>
 
-          {/* Zone 2: Desktop Navigation with Cascading Flyout Dropdown */}
+          {/* Zone 2: Point-by-Point Hover Cascading Menu */}
           <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-[#4A2E1B]">
             <button
               onClick={() => handleNavClick('home')}
@@ -257,19 +265,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               {t.nav.home}
             </button>
 
-            {/* Cascading Flyout Menu Wrapper (ServicePlus Style) */}
             <div
               className="relative"
-              onMouseEnter={() => {
-                setPujaMenuOpen(true);
-                if (!hoveredPujaId) {
-                  setHoveredPujaId(activeCategory.pujas[0]?.id || null);
-                }
-              }}
-              onMouseLeave={() => {
-                setPujaMenuOpen(false);
-                setHoveredPujaId(null);
-              }}
+              onMouseEnter={() => setPujaMenuOpen(true)}
+              onMouseLeave={resetFlyout}
             >
               <button
                 type="button"
@@ -292,17 +291,17 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               {pujaMenuOpen && (
                 <div className="absolute left-0 top-full pt-0 z-50 flex items-start shadow-2xl">
-                  {/* Column 1: 4 Main Categories */}
+                  {/* Step 1: 4 Categories */}
                   <div className="w-64 bg-[#F7F1E5] border border-[#D9C7A8] divide-y divide-[#E4D5BC]">
                     {NAV_PUJA_CATEGORIES.map((category) => {
-                      const isCatActive = category.key === activeCategory.key;
+                      const isCatActive = category.key === hoveredCategoryKey;
                       return (
                         <button
                           key={category.key}
                           type="button"
                           onMouseEnter={() => {
                             setHoveredCategoryKey(category.key);
-                            setHoveredPujaId(category.pujas[0]?.id || null);
+                            setHoveredPujaId(null);
                           }}
                           onClick={() => handleNavClick('puja')}
                           className={`w-full text-left px-3.5 py-2.5 text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
@@ -318,42 +317,39 @@ export const Navbar: React.FC<NavbarProps> = ({
                         </button>
                       );
                     })}
+                  </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleNavClick('puja')}
-                      className="w-full text-left px-3.5 py-2.5 text-xs font-bold text-[#5E141D] bg-amber-100/70 hover:bg-amber-200/70 transition-colors cursor-pointer"
+                  {/* Step 2: Only Pujas of the currently hovered Category */}
+                  {activeCategory && (
+                    <div
+                      className="w-72 bg-white border-y border-r border-[#D9C7A8] divide-y divide-[#EFE5D4]"
+                      onMouseLeave={() => setHoveredPujaId(null)}
                     >
-                      {language === 'hi' ? 'सभी पूजाएँ देखें →' : 'View All Pujas →'}
-                    </button>
-                  </div>
+                      {activeCategory.pujas.map((puja) => {
+                        const isPujaActive = puja.id === hoveredPujaId;
+                        return (
+                          <button
+                            key={puja.id}
+                            type="button"
+                            onMouseEnter={() => setHoveredPujaId(puja.id)}
+                            onClick={() => handleSelectDetail(puja.id)}
+                            className={`w-full text-left px-3.5 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                              isPujaActive
+                                ? 'bg-[#D96800] text-white font-semibold'
+                                : 'text-[#2C1810] hover:bg-amber-50'
+                            }`}
+                          >
+                            <span>
+                              {language === 'hi' ? puja.nameHi : puja.nameEn}
+                            </span>
+                            <ChevronRight className="w-4 h-4 shrink-0" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
 
-                  {/* Column 2: Pujas inside hovered Category */}
-                  <div className="w-72 bg-white border-y border-r border-[#D9C7A8] divide-y divide-[#EFE5D4]">
-                    {activeCategory.pujas.map((puja) => {
-                      const isPujaActive = puja.id === hoveredPujaId;
-                      return (
-                        <button
-                          key={puja.id}
-                          type="button"
-                          onMouseEnter={() => setHoveredPujaId(puja.id)}
-                          onClick={() => handleSelectDetail(puja.id)}
-                          className={`w-full text-left px-3.5 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                            isPujaActive
-                              ? 'bg-[#D96800] text-white font-semibold'
-                              : 'text-[#2C1810] hover:bg-amber-50'
-                          }`}
-                        >
-                          <span>
-                            {language === 'hi' ? puja.nameHi : puja.nameEn}
-                          </span>
-                          <ChevronRight className="w-4 h-4 shrink-0" />
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Column 3: Direct Actions for hovered Puja */}
+                  {/* Step 3: Only Details & Actions of the currently hovered Puja */}
                   {activePuja && (
                     <div className="w-60 bg-[#FFFDF9] border-y border-r border-[#D9C7A8] p-3.5 space-y-2.5">
                       <div className="border-b border-[#E8DFD0] pb-2">
@@ -376,8 +372,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <BookOpen className="w-3.5 h-3.5 shrink-0" />
                         <span>
                           {language === 'hi'
-                            ? 'पूजा विधि व विवरण देखें'
-                            : 'View Puja Details'}
+                            ? 'पूजा विवरण पेज खोलें'
+                            : 'Open Puja Details'}
                         </span>
                       </button>
 
@@ -388,7 +384,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       >
                         <CalendarCheck className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                         <span>
-                          {language === 'hi' ? 'सीधे पूजा बुक करें' : 'Book This Puja'}
+                          {language === 'hi' ? 'पूजा बुक करें' : 'Book This Puja'}
                         </span>
                       </button>
                     </div>
@@ -461,7 +457,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* Mobile Drawer Menu with Expandable Categories */}
+      {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
         <div className="lg:hidden bg-[#FFFDF9] border-b border-[#E8DFD0] px-4 pt-3 pb-6 space-y-3 shadow-lg max-h-[85vh] overflow-y-auto">
           <div className="flex flex-col gap-2 text-base font-medium text-[#4A2E1B]">
@@ -474,7 +470,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               {t.nav.home}
             </button>
 
-            {/* Mobile Puja Categories Accordion */}
             <div className="rounded-lg border border-[#E8DFD0] bg-amber-50/40 overflow-hidden">
               <button
                 type="button"
