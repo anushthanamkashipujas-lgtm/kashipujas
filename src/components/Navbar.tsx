@@ -217,7 +217,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [hoveredPujaId, setHoveredPujaId] = useState<string | null>(null);
   const [mobileExpandedCat, setMobileExpandedCat] = useState<string | null>(null);
 
-  // Corner Search Modal state
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -295,7 +294,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       <header className="sticky top-0 z-50 bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#E8DFD0] shadow-xs">
-        {/* Sacred Top Announcement Strip */}
         <div className="bg-[#5E141D] text-[#FAF6ED] px-4 py-1.5 text-xs text-center border-b border-[#3F0B12] flex items-center justify-between max-w-7xl mx-auto">
           <div className="hidden sm:flex items-center gap-2 text-amber-200/90 font-medium text-xs">
             <span className="text-amber-400">ॐ</span>
@@ -323,7 +321,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             </a>
             <span className="text-amber-400/50">·</span>
 
-            {/* Right-Corner Search Button */}
             <button
               type="button"
               onClick={openSearchModal}
@@ -336,7 +333,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <span className="text-amber-400/50">·</span>
 
-            {/* Language Switcher */}
             <div className="flex items-center bg-black/25 rounded px-1 py-0.5">
               <button
                 onClick={() => setLanguage('hi')}
@@ -363,10 +359,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Main Top Bar */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-8 h-20">
-            {/* Zone 1: Brand Wordmark */}
             <button
               onClick={() => handleNavClick('home')}
               className="flex items-center gap-3 text-left shrink-0 group focus:outline-none"
@@ -384,7 +378,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </button>
 
-            {/* Zone 2: Desktop Navigation with Step-by-Step Hover Flyout */}
             <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-[#4A2E1B]">
               <button
                 onClick={() => handleNavClick('home')}
@@ -423,7 +416,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 {pujaMenuOpen && (
                   <div className="absolute left-0 top-full pt-0 z-50 flex items-start shadow-2xl">
-                    {/* Step 1: 4 Main Categories */}
                     <div className="w-64 bg-[#F7F1E5] border border-[#D9C7A8] divide-y divide-[#E4D5BC] shrink-0">
                       {KASHI_PUJA_CATEGORIES.map((category, index) => {
                         const isCatActive = category.key === hoveredCategoryKey;
@@ -455,7 +447,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                       })}
                     </div>
 
-                    {/* Step 2: Sub-options of the hovered Category only */}
                     {hoveredCategoryKey && subGroups.length > 0 && (
                       <div
                         className="w-64 bg-white border-y border-r border-[#D9C7A8] divide-y divide-[#EFE5D4] shrink-0"
@@ -492,7 +483,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                       </div>
                     )}
 
-                    {/* Step 3: Only Pujas of the hovered Sub-option */}
                     {activeSubGroup && (
                       <div
                         className="w-80 max-h-[72vh] overflow-y-auto bg-white border-y border-r border-[#D9C7A8] divide-y divide-[#EFE5D4] shrink-0"
@@ -523,7 +513,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                       </div>
                     )}
 
-                    {/* Step 4: Only Details & Booking of the hovered Puja */}
                     {activePuja && (
                       <div className="w-60 bg-[#FFFDF9] border-y border-r border-[#D9C7A8] p-3.5 space-y-2.5 shrink-0">
                         <div className="border-b border-[#E8DFD0] pb-2">
@@ -605,7 +594,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </nav>
 
-            {/* Zone 3: Search + Book Now */}
             <div className="hidden sm:flex items-center gap-2.5 shrink-0">
               <button
                 type="button"
@@ -625,7 +613,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </div>
 
-            {/* Mobile Corner Search + Astrology + Hamburger */}
             <div className="flex lg:hidden items-center gap-2">
               <button
                 type="button"
@@ -657,10 +644,263 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Mobile Drawer Menu */}
         {mobileMenuOpen && (
           <div className="lg:hidden bg-[#FFFDF9] border-b border-[#E8DFD0] px-4 pt-3 pb-6 space-y-3 shadow-lg max-h-[85vh] overflow-y-auto">
             <div className="flex flex-col gap-2 text-base font-medium text-[#4A2E1B]">
               <button
                 onClick={() => handleNavClick('home')}
-                className={
+                className={`text-left px-3 py-2 rounded-md ${
+                  currentTab === 'home'
+                    ? 'bg-amber-100/70 text-[#D96800] font-bold'
+                    : ''
+                }`}
+              >
+                {t.nav.home}
+              </button>
+
+              <div className="rounded-lg border border-[#E8DFD0] bg-amber-50/40 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => handleNavClick('puja')}
+                  className={`w-full text-left px-3 py-2 font-bold flex items-center justify-between ${
+                    currentTab === 'puja' ? 'text-[#D96800]' : 'text-[#5E141D]'
+                  }`}
+                >
+                  <span>{t.nav.pujas}</span>
+                  <span className="text-xs font-normal underline">
+                    {language === 'hi' ? 'सभी (101) देखें' : 'All (101)'}
+                  </span>
+                </button>
+
+                <div className="divide-y divide-[#E8DFD0] border-t border-[#E8DFD0]">
+                  {KASHI_PUJA_CATEGORIES.map((cat) => {
+                    const expanded = mobileExpandedCat === cat.key;
+                    const groups = getSubGroupsWithPujas(cat.key);
+                    return (
+                      <div key={cat.key} className="bg-white">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setMobileExpandedCat(expanded ? null : cat.key)
+                          }
+                          className="w-full text-left px-3.5 py-2.5 text-sm font-semibold text-[#2C1810] flex items-center justify-between"
+                        >
+                          <span>
+                            {language === 'hi' ? cat.titleHi : cat.titleEn}
+                          </span>
+                          <ChevronDown
+                            className={`w-4 h-4 transition-transform ${
+                              expanded ? 'rotate-180 text-[#D96800]' : ''
+                            }`}
+                          />
+                        </button>
+
+                        {expanded && (
+                          <div className="bg-[#FFFDF9] px-3.5 py-2.5 space-y-3 border-t border-[#F0E6D6]">
+                            {groups.map((grp) => (
+                              <div key={grp.key} className="space-y-1">
+                                <div className="text-xs font-bold text-[#5E141D]">
+                                  {language === 'hi'
+                                    ? grp.titleHi
+                                    : grp.titleEn}
+                                </div>
+                                {grp.pujas.map((puja) => (
+                                  <div
+                                    key={puja.id}
+                                    className="flex items-center justify-between gap-2 py-1 pl-2 text-sm"
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={() => handleSelectDetail(puja.id)}
+                                      className="text-left text-[#1D4ED8] font-medium hover:underline"
+                                    >
+                                      {language === 'hi'
+                                        ? puja.nameHi
+                                        : puja.nameEn}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleSelectBook(puja.id)}
+                                      className="text-xs px-2.5 py-1 rounded bg-[#5E141D] text-amber-50 font-semibold shrink-0"
+                                    >
+                                      {language === 'hi' ? 'बुक करें' : 'Book'}
+                                    </button>
+                                  </div>
+                                ))}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <button
+                onClick={() => handleNavClick('booking')}
+                className={`text-left px-3 py-2 rounded-md ${
+                  currentTab === 'booking'
+                    ? 'bg-amber-100/70 text-[#D96800] font-bold'
+                    : ''
+                }`}
+              >
+                {t.nav.booking}
+              </button>
+
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenAstrology();
+                }}
+                className="text-left px-3 py-2 rounded-md flex items-center justify-between text-[#5E141D] font-semibold bg-amber-50 border border-amber-200/80"
+              >
+                <span className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#D96800]" />
+                  {t.nav.astrology}
+                </span>
+                <span className="text-xs bg-[#D96800] text-white px-2 py-0.5 rounded">
+                  AI
+                </span>
+              </button>
+
+              <button
+                onClick={() => handleNavClick('contact')}
+                className={`text-left px-3 py-2 rounded-md ${
+                  currentTab === 'contact'
+                    ? 'bg-amber-100/70 text-[#D96800] font-bold'
+                    : ''
+                }`}
+              >
+                {t.nav.contact}
+              </button>
+            </div>
+
+            <div className="pt-2 border-t border-[#E8DFD0] flex flex-col gap-2">
+              <button
+                onClick={() => handleNavClick('booking')}
+                className="w-full py-3 text-center font-bold text-white bg-[#D96800] rounded-lg shadow-sm"
+              >
+                {t.nav.bookNow}
+              </button>
+              <div className="flex items-center justify-center gap-3 pt-2 text-sm text-[#8B4513]">
+                <a
+                  href="tel:+918210803558"
+                  className="flex items-center gap-1 hover:text-[#5E141D]"
+                >
+                  <Phone className="w-4 h-4 text-[#D96800]" />
+                  <span>+91 8210803558</span>
+                </a>
+                <span>·</span>
+                <a
+                  href="https://wa.me/918210803558"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 text-emerald-700 hover:text-emerald-800"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>WhatsApp</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {searchOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-start justify-center pt-16 sm:pt-24 px-4"
+          onClick={closeSearchModal}
+        >
+          <div
+            className="w-full max-w-2xl bg-[#FFFDF9] rounded-2xl border border-[#D9C7A8] shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-4 border-b border-[#E8DFD0] flex items-center gap-3 bg-white">
+              <Search className="w-5 h-5 text-[#5E141D] shrink-0" />
+              <input
+                type="text"
+                autoFocus
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder={
+                  language === 'hi'
+                    ? 'कोई भी पूजा खोजें (जैसे रुद्राभिषेक, श्राद्ध, कालसर्प, वास्तु)...'
+                    : 'Search any puja (e.g., Rudrabhishek, Shraddha, Kaal Sarp, Vastu)...'
+                }
+                className="w-full text-sm sm:text-base bg-transparent text-[#2C1810] focus:outline-none"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="text-xs text-[#7C4D35] hover:text-[#5E141D] px-2 py-1 cursor-pointer"
+                >
+                  {language === 'hi' ? 'साफ़ करें' : 'Clear'}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={closeSearchModal}
+                className="p-1.5 rounded-lg text-[#5E141D] hover:bg-amber-100/70 cursor-pointer"
+                aria-label="Close search"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="max-h-[60vh] overflow-y-auto divide-y divide-[#EFE5D4]">
+              {searchResults.length === 0 ? (
+                <div className="p-8 text-center text-sm text-[#5C3A28]">
+                  {language === 'hi'
+                    ? 'इस नाम से कोई पूजा नहीं मिली।'
+                    : 'No puja found matching your search.'}
+                </div>
+              ) : (
+                searchResults.map((puja) => (
+                  <div
+                    key={puja.id}
+                    className="px-4 py-3 hover:bg-amber-50/70 flex items-center justify-between gap-3"
+                  >
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectDetail(puja.id)}
+                        className="text-left text-sm sm:text-base font-bold text-[#1D4ED8] hover:text-[#5E141D] hover:underline cursor-pointer"
+                      >
+                        {language === 'hi' ? puja.nameHi : puja.nameEn}
+                      </button>
+                      <div className="text-xs text-[#6E4733] mt-0.5">
+                        {language === 'hi' ? 'अवधि: ' : 'Duration: '}
+                        {language === 'hi'
+                          ? puja.durationHi
+                          : puja.durationEn}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleSelectDetail(puja.id)}
+                        className="px-2.5 py-1.5 rounded-lg border border-amber-900/20 text-xs font-semibold text-[#2C1810] hover:bg-amber-100 cursor-pointer"
+                      >
+                        {language === 'hi' ? 'विवरण' : 'Details'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectBook(puja.id)}
+                        className="px-3 py-1.5 rounded-lg bg-[#5E141D] hover:bg-[#3F0B12] text-amber-50 text-xs font-semibold cursor-pointer"
+                      >
+                        {language === 'hi' ? 'बुक करें' : 'Book'}
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
