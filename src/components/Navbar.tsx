@@ -18,6 +18,13 @@ import {
   KashiPuja,
 } from '../data/kashiPujas.ts';
 
+interface PujaColumnGroup {
+  key: string;
+  labelHi: string;
+  labelEn: string;
+  items: KashiPuja[];
+}
+
 interface NavbarProps {
   currentTab: 'home' | 'puja' | 'booking' | 'contact';
   setCurrentTab: (tab: 'home' | 'puja' | 'booking' | 'contact') => void;
@@ -53,14 +60,74 @@ export const Navbar: React.FC<NavbarProps> = ({
     ? KASHI_PUJA_CATEGORIES.find((cat) => cat.key === hoveredCategoryKey) || null
     : null;
 
-  const activeCategoryPujas = activeCategory
-    ? KASHI_PUJAS.filter((p) => p.categoryKey === activeCategory.key)
-    : [];
+  // "काशी रुद्र एवं शिव अनुष्ठान" के लिए काशी, रुद्र, शिव और अन्य के अलग कॉलम
+  const activeCategoryColumns = useMemo<PujaColumnGroup[]>(() => {
+    if (!activeCategory) return [];
+    const items = KASHI_PUJAS.filter((p) => p.categoryKey === activeCategory.key);
 
-  const activePuja =
-    activeCategory && hoveredPujaId
-      ? activeCategoryPujas.find((p) => p.id === hoveredPujaId) || null
-      : null;
+    if (activeCategory.key === 'rudra-shiva') {
+      const kashiStart = items.filter(
+        (p) => p.nameHi.startsWith('काशी') || p.nameEn.startsWith('Kashi')
+      );
+      const rudraStart = items.filter(
+        (p) => p.nameHi.startsWith('रुद्र') || p.nameEn.startsWith('Rudra')
+      );
+      const shivStart = items.filter(
+        (p) => p.nameHi.startsWith('शिव') || p.nameEn.startsWith('Shiv')
+      );
+      const usedIds = new Set([
+        ...kashiStart.map((i) => i.id),
+        ...rudraStart.map((i) => i.id),
+        ...shivStart.map((i) => i.id),
+      ]);
+      const otherItems = items.filter((p) => !usedIds.has(p.id));
+
+      return [
+        {
+          key: 'starts-kashi',
+          labelHi: 'काशी से शुरू (Kashi)',
+          labelEn: 'Starts with Kashi',
+          items: kashiStart,
+        },
+        {
+          key: 'starts-rudra',
+          labelHi: 'रुद्र से शुरू (Rudra)',
+          labelEn: 'Starts with Rudra',
+          items: rudraStart,
+        },
+        {
+          key: 'starts-shiv',
+          labelHi: 'शिव से शुरू (Shiv)',
+          labelEn: 'Starts with Shiv',
+          items: shivStart,
+        },
+        {
+          key: 'other-shiva',
+          labelHi: 'अन्य शिव अनुष्ठान',
+          labelEn: 'Other Shiva Rituals',
+          items: otherItems,
+        },
+      ];
+    }
+
+    return [
+      {
+        key: activeCategory.key,
+        labelHi: activeCategory.titleHi,
+        labelEn: activeCategory.titleEn,
+        items,
+      },
+    ];
+  }, [activeCategory]);
+
+  const activePuja = useMemo<KashiPuja | null>(() => {
+    if (!activeCategory || !hoveredPujaId) return null;
+    for (const col of activeCategoryColumns) {
+      const found = col.items.find((p) => p.id === hoveredPujaId);
+      if (found) return found;
+    }
+    return null;
+  }, [activeCategory, activeCategoryColumns, hoveredPujaId]);
 
   const searchResults = useMemo<KashiPuja[]>(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -244,8 +311,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 {pujaMenuOpen && (
                   <div className="absolute left-0 top-full pt-0 z-50 flex items-start shadow-2xl">
-                    {/* Column 1: 4 Categories */}
-                    <div className="w-72 bg-[#F7F1E5] border border-[#D9C7A8] divide-y divide-[#E4D5BC]">
+                    {/* Column 1: 4 Main Categories */}
+                    <div className="w-64 bg-[#F7F1E5] border border-[#D9C7A8] divide-y divide-[#E4D5BC] shrink-0">
                       {KASHI_PUJA_CATEGORIES.map((category) => {
                         const isCatActive = category.key === hoveredCategoryKey;
                         return (
@@ -272,39 +339,53 @@ export const Navbar: React.FC<NavbarProps> = ({
                       })}
                     </div>
 
-                    {/* Column 2: Only Pujas of hovered Category */}
-                    {activeCategory && (
+                    {/* Column 2+: Separate Columns for Kashi, Rudra, Shiv (and other items) */}
+                    {activeCategory && activeCategoryColumns.length > 0 && (
                       <div
-                        className="w-80 max-h-[70vh] overflow-y-auto bg-white border-y border-r border-[#D9C7A8] divide-y divide-[#EFE5D4]"
+                        className="flex items-start bg-white border-y border-r border-[#D9C7A8] divide-x divide-[#E4D5BC]"
                         onMouseLeave={() => setHoveredPujaId(null)}
                       >
-                        {activeCategoryPujas.map((puja, idx) => {
-                          const isPujaActive = puja.id === hoveredPujaId;
-                          return (
-                            <button
-                              key={puja.id}
-                              type="button"
-                              onMouseEnter={() => setHoveredPujaId(puja.id)}
-                              onClick={() => handleSelectDetail(puja.id)}
-                              className={`w-full text-left px-3.5 py-2 text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                                isPujaActive
-                                  ? 'bg-[#D96800] text-white font-semibold'
-                                  : 'text-[#2C1810] hover:bg-amber-50'
-                              }`}
-                            >
-                              <span>
-                                {idx + 1}. {language === 'hi' ? puja.nameHi : puja.nameEn}
-                              </span>
-                              <ChevronRight className="w-3.5 h-3.5 shrink-0" />
-                            </button>
-                          );
-                        })}
+                        {activeCategoryColumns.map((col) => (
+                          <div
+                            key={col.key}
+                            className="w-60 max-h-[72vh] overflow-y-auto divide-y divide-[#EFE5D4] shrink-0"
+                          >
+                            {activeCategory.key === 'rudra-shiva' && (
+                              <div className="px-3 py-2 bg-amber-100/80 text-[#5E141D] text-xs font-bold sticky top-0 z-10 border-b border-[#E4D5BC]">
+                                {language === 'hi' ? col.labelHi : col.labelEn} (
+                                {col.items.length})
+                              </div>
+                            )}
+                            {col.items.map((puja, idx) => {
+                              const isPujaActive = puja.id === hoveredPujaId;
+                              return (
+                                <button
+                                  key={puja.id}
+                                  type="button"
+                                  onMouseEnter={() => setHoveredPujaId(puja.id)}
+                                  onClick={() => handleSelectDetail(puja.id)}
+                                  className={`w-full text-left px-3 py-2 text-xs font-medium flex items-center justify-between gap-1.5 transition-colors cursor-pointer ${
+                                    isPujaActive
+                                      ? 'bg-[#D96800] text-white font-semibold'
+                                      : 'text-[#2C1810] hover:bg-amber-50'
+                                  }`}
+                                >
+                                  <span>
+                                    {idx + 1}.{' '}
+                                    {language === 'hi' ? puja.nameHi : puja.nameEn}
+                                  </span>
+                                  <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ))}
                       </div>
                     )}
 
-                    {/* Column 3: Only Details & Actions of hovered Puja */}
+                    {/* Final Column: Only Details & Actions of hovered Puja */}
                     {activePuja && (
-                      <div className="w-64 bg-[#FFFDF9] border-y border-r border-[#D9C7A8] p-3.5 space-y-2.5">
+                      <div className="w-60 bg-[#FFFDF9] border-y border-r border-[#D9C7A8] p-3.5 space-y-2.5 shrink-0">
                         <div className="border-b border-[#E8DFD0] pb-2">
                           <div className="text-xs font-bold text-[#5E141D]">
                             {language === 'hi' ? activePuja.nameHi : activePuja.nameEn}
