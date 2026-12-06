@@ -18,11 +18,174 @@ import {
   KashiPuja,
 } from '../data/kashiPujas.ts';
 
-interface PujaColumnGroup {
+interface PujaSubGroup {
   key: string;
-  labelHi: string;
-  labelEn: string;
-  items: KashiPuja[];
+  titleHi: string;
+  titleEn: string;
+  match: (puja: KashiPuja) => boolean;
+}
+
+const CATEGORY_SUBGROUPS: Record<
+  KashiPuja['categoryKey'],
+  PujaSubGroup[]
+> = {
+  'rudra-shiva': [
+    {
+      key: 'sub-kashi',
+      titleHi: 'काशी (Kashi)',
+      titleEn: 'Kashi',
+      match: (p) =>
+        p.nameHi.startsWith('काशी') || p.nameEn.startsWith('Kashi'),
+    },
+    {
+      key: 'sub-rudra',
+      titleHi: 'रुद्र (Rudra)',
+      titleEn: 'Rudra',
+      match: (p) =>
+        p.nameHi.startsWith('रुद्र') || p.nameEn.startsWith('Rudra'),
+    },
+    {
+      key: 'sub-shiv',
+      titleHi: 'शिव (Shiv)',
+      titleEn: 'Shiv',
+      match: (p) =>
+        p.nameHi.startsWith('शिव') || p.nameEn.startsWith('Shiv'),
+    },
+    {
+      key: 'sub-other-shiva',
+      titleHi: 'महामृत्युंजय एवं विशेष शिव',
+      titleEn: 'Mahamrityunjaya & Special Shiva',
+      match: () => true,
+    },
+  ],
+  'tirtha-dosha': [
+    {
+      key: 'sub-shraddha-tarpan',
+      titleHi: 'श्राद्ध एवं पितृ तर्पण',
+      titleEn: 'Shraddha & Pitru Tarpan',
+      match: (p) =>
+        p.nameHi.includes('श्राद्ध') ||
+        p.nameHi.includes('तर्पण') ||
+        p.nameHi.includes('पितृ'),
+    },
+    {
+      key: 'sub-narayan-pind',
+      titleHi: 'नारायण बलि एवं पिंडदान',
+      titleEn: 'Narayan Bali & Pind Daan',
+      match: (p) =>
+        p.nameHi.includes('नारायण') || p.nameHi.includes('पिंड'),
+    },
+    {
+      key: 'sub-kaal-dosha',
+      titleHi: 'कालसर्प, मंगल भात एवं दोष शांति',
+      titleEn: 'Kaal Sarp, Mangal Bhat & Dosha',
+      match: (p) =>
+        p.nameHi.includes('कालसर्प') ||
+        p.nameHi.includes('मंगल भात') ||
+        p.nameHi.includes('दोष'),
+    },
+    {
+      key: 'sub-navagraha-graha',
+      titleHi: 'नवग्रह एवं ग्रह शांति',
+      titleEn: 'Navagraha & Graha Shanti',
+      match: () => true,
+    },
+  ],
+  'devi-shakti': [
+    {
+      key: 'sub-devi-annapurna',
+      titleHi: 'माँ अन्नपूर्णा, दुर्गा एवं देवी',
+      titleEn: 'Maa Annapurna, Durga & Devi',
+      match: (p) =>
+        p.nameHi.includes('अन्नपूर्णा') ||
+        p.nameHi.includes('विशालाक्षी') ||
+        p.nameHi.includes('दुर्गा') ||
+        p.nameHi.includes('चंडी') ||
+        p.nameHi.includes('संकठा') ||
+        p.nameHi.includes('देवी') ||
+        p.nameHi.includes('कन्या'),
+    },
+    {
+      key: 'sub-bhairav',
+      titleHi: 'काल भैरव एवं बटुक भैरव',
+      titleEn: 'Kaal Bhairav & Batuk Bhairav',
+      match: (p) => p.nameHi.includes('भैरव'),
+    },
+    {
+      key: 'sub-hanuman-sundarkand',
+      titleHi: 'हनुमान एवं सुंदरकांड पाठ',
+      titleEn: 'Hanuman & Sundarkand Path',
+      match: (p) =>
+        p.nameHi.includes('हनुमान') ||
+        p.nameHi.includes('हनुमत') ||
+        p.nameHi.includes('सुंदरकांड'),
+    },
+    {
+      key: 'sub-ganesh-lakshmi-saraswati',
+      titleHi: 'गणेश, लक्ष्मी, सरस्वती एवं अन्य',
+      titleEn: 'Ganesh, Lakshmi, Saraswati & Others',
+      match: () => true,
+    },
+  ],
+  'griha-online': [
+    {
+      key: 'sub-griha-vastu',
+      titleHi: 'गृह प्रवेश, वास्तु एवं भूमि',
+      titleEn: 'Griha Pravesh, Vastu & Bhumi',
+      match: (p) =>
+        p.nameHi.includes('गृह') ||
+        p.nameHi.includes('वास्तु') ||
+        p.nameHi.includes('भूमि') ||
+        p.nameHi.includes('उद्घाटन'),
+    },
+    {
+      key: 'sub-sanskar-mangalik',
+      titleHi: 'संस्कार, कथा एवं मांगलिक',
+      titleEn: 'Sanskars, Katha & Mangalik',
+      match: (p) =>
+        p.nameHi.includes('संस्कार') ||
+        p.nameHi.includes('सत्यनारायण') ||
+        p.nameHi.includes('विवाह') ||
+        p.nameHi.includes('जन्मदिन'),
+    },
+    {
+      key: 'sub-ganga-sankalp',
+      titleHi: 'काशी गंगा आरती एवं दीपदान',
+      titleEn: 'Kashi Ganga Aarti & Deepdaan',
+      match: (p) => p.nameHi.includes('गंगा'),
+    },
+    {
+      key: 'sub-online-live',
+      titleHi: 'ऑनलाइन (Live) एवं विशेष संकल्प',
+      titleEn: 'Online (Live) & Special Sankalp',
+      match: () => true,
+    },
+  ],
+};
+
+function getSubGroupsWithPujas(categoryKey: KashiPuja['categoryKey']) {
+  const categoryPujas = KASHI_PUJAS.filter((p) => p.categoryKey === categoryKey);
+  const specs = CATEGORY_SUBGROUPS[categoryKey];
+  const assignedIds = new Set<string>();
+
+  return specs.map((spec, index) => {
+    const isLast = index === specs.length - 1;
+    const matched = categoryPujas.filter((p) => {
+      if (assignedIds.has(p.id)) return false;
+      if (isLast || spec.match(p)) {
+        assignedIds.add(p.id);
+        return true;
+      }
+      return false;
+    });
+
+    return {
+      key: spec.key,
+      titleHi: spec.titleHi,
+      titleEn: spec.titleEn,
+      pujas: matched,
+    };
+  });
 }
 
 interface NavbarProps {
@@ -46,7 +209,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [pujaMenuOpen, setPujaMenuOpen] = useState(false);
-  const [hoveredCategoryKey, setHoveredCategoryKey] = useState<string | null>(null);
+  const [hoveredCategoryKey, setHoveredCategoryKey] =
+    useState<KashiPuja['categoryKey'] | null>(null);
+  const [hoveredSubGroupKey, setHoveredSubGroupKey] = useState<string | null>(
+    null
+  );
   const [hoveredPujaId, setHoveredPujaId] = useState<string | null>(null);
   const [mobileExpandedCat, setMobileExpandedCat] = useState<string | null>(null);
 
@@ -56,78 +223,20 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const t = TRANSLATIONS[language];
 
-  const activeCategory = hoveredCategoryKey
-    ? KASHI_PUJA_CATEGORIES.find((cat) => cat.key === hoveredCategoryKey) || null
-    : null;
+  const subGroups = useMemo(() => {
+    if (!hoveredCategoryKey) return [];
+    return getSubGroupsWithPujas(hoveredCategoryKey);
+  }, [hoveredCategoryKey]);
 
-  // "काशी रुद्र एवं शिव अनुष्ठान" के लिए काशी, रुद्र, शिव और अन्य के अलग कॉलम
-  const activeCategoryColumns = useMemo<PujaColumnGroup[]>(() => {
-    if (!activeCategory) return [];
-    const items = KASHI_PUJAS.filter((p) => p.categoryKey === activeCategory.key);
-
-    if (activeCategory.key === 'rudra-shiva') {
-      const kashiStart = items.filter(
-        (p) => p.nameHi.startsWith('काशी') || p.nameEn.startsWith('Kashi')
-      );
-      const rudraStart = items.filter(
-        (p) => p.nameHi.startsWith('रुद्र') || p.nameEn.startsWith('Rudra')
-      );
-      const shivStart = items.filter(
-        (p) => p.nameHi.startsWith('शिव') || p.nameEn.startsWith('Shiv')
-      );
-      const usedIds = new Set([
-        ...kashiStart.map((i) => i.id),
-        ...rudraStart.map((i) => i.id),
-        ...shivStart.map((i) => i.id),
-      ]);
-      const otherItems = items.filter((p) => !usedIds.has(p.id));
-
-      return [
-        {
-          key: 'starts-kashi',
-          labelHi: 'काशी से शुरू (Kashi)',
-          labelEn: 'Starts with Kashi',
-          items: kashiStart,
-        },
-        {
-          key: 'starts-rudra',
-          labelHi: 'रुद्र से शुरू (Rudra)',
-          labelEn: 'Starts with Rudra',
-          items: rudraStart,
-        },
-        {
-          key: 'starts-shiv',
-          labelHi: 'शिव से शुरू (Shiv)',
-          labelEn: 'Starts with Shiv',
-          items: shivStart,
-        },
-        {
-          key: 'other-shiva',
-          labelHi: 'अन्य शिव अनुष्ठान',
-          labelEn: 'Other Shiva Rituals',
-          items: otherItems,
-        },
-      ];
-    }
-
-    return [
-      {
-        key: activeCategory.key,
-        labelHi: activeCategory.titleHi,
-        labelEn: activeCategory.titleEn,
-        items,
-      },
-    ];
-  }, [activeCategory]);
+  const activeSubGroup = useMemo(() => {
+    if (!hoveredSubGroupKey) return null;
+    return subGroups.find((sg) => sg.key === hoveredSubGroupKey) || null;
+  }, [subGroups, hoveredSubGroupKey]);
 
   const activePuja = useMemo<KashiPuja | null>(() => {
-    if (!activeCategory || !hoveredPujaId) return null;
-    for (const col of activeCategoryColumns) {
-      const found = col.items.find((p) => p.id === hoveredPujaId);
-      if (found) return found;
-    }
-    return null;
-  }, [activeCategory, activeCategoryColumns, hoveredPujaId]);
+    if (!activeSubGroup || !hoveredPujaId) return null;
+    return activeSubGroup.pujas.find((p) => p.id === hoveredPujaId) || null;
+  }, [activeSubGroup, hoveredPujaId]);
 
   const searchResults = useMemo<KashiPuja[]>(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -146,6 +255,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const resetFlyout = () => {
     setPujaMenuOpen(false);
     setHoveredCategoryKey(null);
+    setHoveredSubGroupKey(null);
     setHoveredPujaId(null);
   };
 
@@ -274,12 +384,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </button>
 
-            {/* Zone 2: Desktop Navigation with Cascading Flyout Dropdown */}
+            {/* Zone 2: Desktop Navigation with Step-by-Step Hover Flyout */}
             <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-[#4A2E1B]">
               <button
                 onClick={() => handleNavClick('home')}
                 className={`transition-colors py-1 hover:text-[#D96800] whitespace-nowrap shrink-0 cursor-pointer ${
-                  currentTab === 'home' ? 'text-[#D96800] border-b-2 border-[#D96800]' : ''
+                  currentTab === 'home'
+                    ? 'text-[#D96800] border-b-2 border-[#D96800]'
+                    : ''
                 }`}
               >
                 {t.nav.home}
@@ -311,9 +423,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 {pujaMenuOpen && (
                   <div className="absolute left-0 top-full pt-0 z-50 flex items-start shadow-2xl">
-                    {/* Column 1: 4 Main Categories */}
+                    {/* Step 1: 4 Main Categories */}
                     <div className="w-64 bg-[#F7F1E5] border border-[#D9C7A8] divide-y divide-[#E4D5BC] shrink-0">
-                      {KASHI_PUJA_CATEGORIES.map((category) => {
+                      {KASHI_PUJA_CATEGORIES.map((category, index) => {
                         const isCatActive = category.key === hoveredCategoryKey;
                         return (
                           <button
@@ -321,6 +433,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                             type="button"
                             onMouseEnter={() => {
                               setHoveredCategoryKey(category.key);
+                              setHoveredSubGroupKey(null);
                               setHoveredPujaId(null);
                             }}
                             onClick={() => handleNavClick('puja')}
@@ -331,7 +444,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                             }`}
                           >
                             <span>
-                              {language === 'hi' ? category.titleHi : category.titleEn}
+                              {index + 1}.{' '}
+                              {language === 'hi'
+                                ? category.titleHi
+                                : category.titleEn}
                             </span>
                             <ChevronRight className="w-4 h-4 shrink-0" />
                           </button>
@@ -339,56 +455,82 @@ export const Navbar: React.FC<NavbarProps> = ({
                       })}
                     </div>
 
-                    {/* Column 2+: Separate Columns for Kashi, Rudra, Shiv (and other items) */}
-                    {activeCategory && activeCategoryColumns.length > 0 && (
+                    {/* Step 2: Sub-options of the hovered Category only */}
+                    {hoveredCategoryKey && subGroups.length > 0 && (
                       <div
-                        className="flex items-start bg-white border-y border-r border-[#D9C7A8] divide-x divide-[#E4D5BC]"
-                        onMouseLeave={() => setHoveredPujaId(null)}
+                        className="w-64 bg-white border-y border-r border-[#D9C7A8] divide-y divide-[#EFE5D4] shrink-0"
+                        onMouseLeave={() => {
+                          setHoveredSubGroupKey(null);
+                          setHoveredPujaId(null);
+                        }}
                       >
-                        {activeCategoryColumns.map((col) => (
-                          <div
-                            key={col.key}
-                            className="w-60 max-h-[72vh] overflow-y-auto divide-y divide-[#EFE5D4] shrink-0"
-                          >
-                            {activeCategory.key === 'rudra-shiva' && (
-                              <div className="px-3 py-2 bg-amber-100/80 text-[#5E141D] text-xs font-bold sticky top-0 z-10 border-b border-[#E4D5BC]">
-                                {language === 'hi' ? col.labelHi : col.labelEn} (
-                                {col.items.length})
-                              </div>
-                            )}
-                            {col.items.map((puja, idx) => {
-                              const isPujaActive = puja.id === hoveredPujaId;
-                              return (
-                                <button
-                                  key={puja.id}
-                                  type="button"
-                                  onMouseEnter={() => setHoveredPujaId(puja.id)}
-                                  onClick={() => handleSelectDetail(puja.id)}
-                                  className={`w-full text-left px-3 py-2 text-xs font-medium flex items-center justify-between gap-1.5 transition-colors cursor-pointer ${
-                                    isPujaActive
-                                      ? 'bg-[#D96800] text-white font-semibold'
-                                      : 'text-[#2C1810] hover:bg-amber-50'
-                                  }`}
-                                >
-                                  <span>
-                                    {idx + 1}.{' '}
-                                    {language === 'hi' ? puja.nameHi : puja.nameEn}
-                                  </span>
-                                  <ChevronRight className="w-3.5 h-3.5 shrink-0" />
-                                </button>
-                              );
-                            })}
-                          </div>
-                        ))}
+                        {subGroups.map((sg, idx) => {
+                          const isSubActive = sg.key === hoveredSubGroupKey;
+                          return (
+                            <button
+                              key={sg.key}
+                              type="button"
+                              onMouseEnter={() => {
+                                setHoveredSubGroupKey(sg.key);
+                                setHoveredPujaId(null);
+                              }}
+                              onClick={() => handleNavClick('puja')}
+                              className={`w-full text-left px-3.5 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                                isSubActive
+                                  ? 'bg-[#D96800] text-white font-semibold'
+                                  : 'text-[#2C1810] hover:bg-amber-50'
+                              }`}
+                            >
+                              <span>
+                                {idx + 1}.{' '}
+                                {language === 'hi' ? sg.titleHi : sg.titleEn}
+                              </span>
+                              <ChevronRight className="w-4 h-4 shrink-0" />
+                            </button>
+                          );
+                        })}
                       </div>
                     )}
 
-                    {/* Final Column: Only Details & Actions of hovered Puja */}
+                    {/* Step 3: Only Pujas of the hovered Sub-option */}
+                    {activeSubGroup && (
+                      <div
+                        className="w-80 max-h-[72vh] overflow-y-auto bg-white border-y border-r border-[#D9C7A8] divide-y divide-[#EFE5D4] shrink-0"
+                        onMouseLeave={() => setHoveredPujaId(null)}
+                      >
+                        {activeSubGroup.pujas.map((puja, idx) => {
+                          const isPujaActive = puja.id === hoveredPujaId;
+                          return (
+                            <button
+                              key={puja.id}
+                              type="button"
+                              onMouseEnter={() => setHoveredPujaId(puja.id)}
+                              onClick={() => handleSelectDetail(puja.id)}
+                              className={`w-full text-left px-3.5 py-2 text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                                isPujaActive
+                                  ? 'bg-[#5E141D] text-amber-100 font-semibold'
+                                  : 'text-[#2C1810] hover:bg-amber-50'
+                              }`}
+                            >
+                              <span>
+                                {idx + 1}.{' '}
+                                {language === 'hi' ? puja.nameHi : puja.nameEn}
+                              </span>
+                              <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Step 4: Only Details & Booking of the hovered Puja */}
                     {activePuja && (
                       <div className="w-60 bg-[#FFFDF9] border-y border-r border-[#D9C7A8] p-3.5 space-y-2.5 shrink-0">
                         <div className="border-b border-[#E8DFD0] pb-2">
                           <div className="text-xs font-bold text-[#5E141D]">
-                            {language === 'hi' ? activePuja.nameHi : activePuja.nameEn}
+                            {language === 'hi'
+                              ? activePuja.nameHi
+                              : activePuja.nameEn}
                           </div>
                           <div className="text-[11px] text-[#6E4733] mt-0.5">
                             {language === 'hi' ? 'अवधि: ' : 'Duration: '}
@@ -418,7 +560,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                         >
                           <CalendarCheck className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                           <span>
-                            {language === 'hi' ? 'पूजा बुक करें' : 'Book This Puja'}
+                            {language === 'hi'
+                              ? 'पूजा बुक करें'
+                              : 'Book This Puja'}
                           </span>
                         </button>
                       </div>
@@ -503,7 +647,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="p-2 text-[#5E141D] hover:bg-amber-100/50 rounded-lg focus:outline-none"
                 aria-label="Open menu"
               >
-                {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                {mobileMenuOpen ? (
+                  <X className="w-6 h-6" />
+                ) : (
+                  <Menu className="w-6 h-6" />
+                )}
               </button>
             </div>
           </div>
@@ -515,235 +663,4 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="flex flex-col gap-2 text-base font-medium text-[#4A2E1B]">
               <button
                 onClick={() => handleNavClick('home')}
-                className={`text-left px-3 py-2 rounded-md ${
-                  currentTab === 'home' ? 'bg-amber-100/70 text-[#D96800] font-bold' : ''
-                }`}
-              >
-                {t.nav.home}
-              </button>
-
-              <div className="rounded-lg border border-[#E8DFD0] bg-amber-50/40 overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => handleNavClick('puja')}
-                  className={`w-full text-left px-3 py-2 font-bold flex items-center justify-between ${
-                    currentTab === 'puja' ? 'text-[#D96800]' : 'text-[#5E141D]'
-                  }`}
-                >
-                  <span>{t.nav.pujas}</span>
-                  <span className="text-xs font-normal underline">
-                    {language === 'hi' ? 'सभी (101) देखें' : 'All (101)'}
-                  </span>
-                </button>
-
-                <div className="divide-y divide-[#E8DFD0] border-t border-[#E8DFD0]">
-                  {KASHI_PUJA_CATEGORIES.map((cat) => {
-                    const expanded = mobileExpandedCat === cat.key;
-                    const catPujas = KASHI_PUJAS.filter((p) => p.categoryKey === cat.key);
-                    return (
-                      <div key={cat.key} className="bg-white">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setMobileExpandedCat(expanded ? null : cat.key)
-                          }
-                          className="w-full text-left px-3.5 py-2.5 text-sm font-semibold text-[#2C1810] flex items-center justify-between"
-                        >
-                          <span>{language === 'hi' ? cat.titleHi : cat.titleEn}</span>
-                          <ChevronDown
-                            className={`w-4 h-4 transition-transform ${
-                              expanded ? 'rotate-180 text-[#D96800]' : ''
-                            }`}
-                          />
-                        </button>
-
-                        {expanded && (
-                          <div className="bg-[#FFFDF9] px-4 py-2 space-y-1.5 border-t border-[#F0E6D6]">
-                            {catPujas.map((puja) => (
-                              <div
-                                key={puja.id}
-                                className="flex items-center justify-between gap-2 py-1 text-sm"
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => handleSelectDetail(puja.id)}
-                                  className="text-left text-[#1D4ED8] font-medium hover:underline"
-                                >
-                                  {language === 'hi' ? puja.nameHi : puja.nameEn}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleSelectBook(puja.id)}
-                                  className="text-xs px-2.5 py-1 rounded bg-[#5E141D] text-amber-50 font-semibold shrink-0"
-                                >
-                                  {language === 'hi' ? 'बुक करें' : 'Book'}
-                                </button>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <button
-                onClick={() => handleNavClick('booking')}
-                className={`text-left px-3 py-2 rounded-md ${
-                  currentTab === 'booking' ? 'bg-amber-100/70 text-[#D96800] font-bold' : ''
-                }`}
-              >
-                {t.nav.booking}
-              </button>
-
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenAstrology();
-                }}
-                className="text-left px-3 py-2 rounded-md flex items-center justify-between text-[#5E141D] font-semibold bg-amber-50 border border-amber-200/80"
-              >
-                <span className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#D96800]" />
-                  {t.nav.astrology}
-                </span>
-                <span className="text-xs bg-[#D96800] text-white px-2 py-0.5 rounded">
-                  AI
-                </span>
-              </button>
-
-              <button
-                onClick={() => handleNavClick('contact')}
-                className={`text-left px-3 py-2 rounded-md ${
-                  currentTab === 'contact' ? 'bg-amber-100/70 text-[#D96800] font-bold' : ''
-                }`}
-              >
-                {t.nav.contact}
-              </button>
-            </div>
-
-            <div className="pt-2 border-t border-[#E8DFD0] flex flex-col gap-2">
-              <button
-                onClick={() => handleNavClick('booking')}
-                className="w-full py-3 text-center font-bold text-white bg-[#D96800] rounded-lg shadow-sm"
-              >
-                {t.nav.bookNow}
-              </button>
-              <div className="flex items-center justify-center gap-3 pt-2 text-sm text-[#8B4513]">
-                <a href="tel:+918210803558" className="flex items-center gap-1 hover:text-[#5E141D]">
-                  <Phone className="w-4 h-4 text-[#D96800]" />
-                  <span>+91 8210803558</span>
-                </a>
-                <span>·</span>
-                <a
-                  href="https://wa.me/918210803558"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-emerald-700 hover:text-emerald-800"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>WhatsApp</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        )}
-      </header>
-
-      {/* Instant Puja Search Modal */}
-      {searchOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-start justify-center pt-16 sm:pt-24 px-4"
-          onClick={closeSearchModal}
-        >
-          <div
-            className="w-full max-w-2xl bg-[#FFFDF9] rounded-2xl border border-[#D9C7A8] shadow-2xl overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="p-4 border-b border-[#E8DFD0] flex items-center gap-3 bg-white">
-              <Search className="w-5 h-5 text-[#5E141D] shrink-0" />
-              <input
-                type="text"
-                autoFocus
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder={
-                  language === 'hi'
-                    ? 'कोई भी पूजा खोजें (जैसे रुद्राभिषेक, श्राद्ध, कालसर्प, वास्तु)...'
-                    : 'Search any puja (e.g., Rudrabhishek, Shraddha, Kaal Sarp, Vastu)...'
-                }
-                className="w-full text-sm sm:text-base bg-transparent text-[#2C1810] focus:outline-none"
-              />
-              {searchTerm && (
-                <button
-                  type="button"
-                  onClick={() => setSearchTerm('')}
-                  className="text-xs text-[#7C4D35] hover:text-[#5E141D] px-2 py-1 cursor-pointer"
-                >
-                  {language === 'hi' ? 'साफ़ करें' : 'Clear'}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={closeSearchModal}
-                className="p-1.5 rounded-lg text-[#5E141D] hover:bg-amber-100/70 cursor-pointer"
-                aria-label="Close search"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="max-h-[60vh] overflow-y-auto divide-y divide-[#EFE5D4]">
-              {searchResults.length === 0 ? (
-                <div className="p-8 text-center text-sm text-[#5C3A28]">
-                  {language === 'hi'
-                    ? 'इस नाम से कोई पूजा नहीं मिली।'
-                    : 'No puja found matching your search.'}
-                </div>
-              ) : (
-                searchResults.map((puja) => (
-                  <div
-                    key={puja.id}
-                    className="px-4 py-3 hover:bg-amber-50/70 flex items-center justify-between gap-3"
-                  >
-                    <div>
-                      <button
-                        type="button"
-                        onClick={() => handleSelectDetail(puja.id)}
-                        className="text-left text-sm sm:text-base font-bold text-[#1D4ED8] hover:text-[#5E141D] hover:underline cursor-pointer"
-                      >
-                        {language === 'hi' ? puja.nameHi : puja.nameEn}
-                      </button>
-                      <div className="text-xs text-[#6E4733] mt-0.5">
-                        {language === 'hi' ? 'अवधि: ' : 'Duration: '}
-                        {language === 'hi' ? puja.durationHi : puja.durationEn}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleSelectDetail(puja.id)}
-                        className="px-2.5 py-1.5 rounded-lg border border-amber-900/20 text-xs font-semibold text-[#2C1810] hover:bg-amber-100 cursor-pointer"
-                      >
-                        {language === 'hi' ? 'विवरण' : 'Details'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSelectBook(puja.id)}
-                        className="px-3 py-1.5 rounded-lg bg-[#5E141D] hover:bg-[#3F0B12] text-amber-50 text-xs font-semibold cursor-pointer"
-                      >
-                        {language === 'hi' ? 'बुक करें' : 'Book'}
-                      </button>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-    </>
-  );
-};
+                className={
