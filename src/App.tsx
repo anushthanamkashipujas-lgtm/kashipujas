@@ -13,11 +13,38 @@ import { BookingPage } from './pages/BookingPage.tsx';
 import { ContactPage } from './pages/ContactPage.tsx';
 import { AstrologyAssistant } from './components/AstrologyAssistant.tsx';
 import { Language } from './data/translations.ts';
-import { KASHI_PUJA_BY_ID } from './data/kashiPujas.ts';
-import { findPujaByIdOrSlug, getPujaUrlPath } from './utils/pujaUrl.ts';
+import {
+  KASHI_PUJAS,
+  KASHI_PUJA_BY_ID,
+  KashiPuja,
+} from './data/kashiPujas.ts';
 import { MessageCircle, Sparkles } from 'lucide-react';
 
 type TabKey = 'home' | 'puja' | 'booking' | 'contact';
+
+function toPujaSlug(puja: KashiPuja): string {
+  const base = (puja.nameEn || puja.id || '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return base || puja.id;
+}
+
+function getPujaUrlPath(puja: KashiPuja): string {
+  return `/puja/${toPujaSlug(puja)}`;
+}
+
+function findPujaByIdOrSlug(idOrSlug: string): KashiPuja | undefined {
+  const clean = decodeURIComponent(idOrSlug || '').trim().toLowerCase();
+  if (!clean) return undefined;
+
+  return KASHI_PUJAS.find(
+    (p) =>
+      p.id.toLowerCase() === clean ||
+      toPujaSlug(p).toLowerCase() === clean
+  );
+}
 
 function parseLocationToState(): {
   tab: TabKey;
